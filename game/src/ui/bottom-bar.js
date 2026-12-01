@@ -26,7 +26,7 @@ export function drawBottomBar(ctx, state, buttons) {
     ctx.fill();
     text(ctx, String(s.n), x + 27, y + 38.5, { size: 9, weight: 'bold', align: 'center', color: '#fff', font: SANS });
     text(ctx, String(i + 1), x + 4, y + 17, { size: 8, weight: 'bold', color: PAL.inkSoft, font: SANS });
-    if (buttons) buttons.add(x, y, 33, 40, () => { state.selectedSeed = s.crop.id; });
+    if (buttons) buttons.add(x, y, 33, 40, () => { state.selectedSeed = s.crop.id; }, null, `seed:${s.crop.id}`);
   });
   if (seeds.length === 0) text(ctx, 'No seed — buy at the stall (M)', 12, BOTTOM_Y + 46, { size: 11, color: PAL.inkSoft });
 

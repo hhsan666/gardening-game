@@ -10,7 +10,7 @@ import { drawSky } from '../render/sky.js';
 import { drawHills } from '../render/landscape.js';
 import { drawSoilSection } from '../render/soil-section.js';
 import { drawPlotPlant } from '../render/plants/draw-plant.js';
-import { text, panel, roundRect, SANS, SERIF } from '../render/text.js';
+import { text, panel, roundRect, measure, SANS, SERIF } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 import { cropPortrait, weatherIcon } from '../ui/icons.js';
 import { createButtons } from '../ui/buttons.js';
@@ -19,6 +19,7 @@ import { SFX } from '../audio/sfx.js';
 export function createResultsScreen(app) {
   const s = { sum: null, offer: [], buttons: createButtons(), picked: -1 };
   return {
+    findButton: (id) => s.buttons.find(id),
     enter() {
       s.sum = seasonSummary(app.state);
       s.offer = offerUpgrades(app.state);
@@ -40,9 +41,10 @@ export function createResultsScreen(app) {
       const y = 26;
       panel(ctx, x, y, 952, 588, { fill: 'rgba(251,246,234,0.97)' });
       const season = SEASONS[st.season].name.toUpperCase();
-      text(ctx, `${season} HARVEST: ${sum.kg.toFixed(1)} kg`, x + 24, y + 44, { size: 32, weight: 'bold', font: SERIF, color: PAL.ink });
-      drawStars(ctx, x + 520, y + 30, sum.stars);
-      text(ctx, `target ${sum.target} kg · ${sum.coins} coins earned · orders ${sum.orders.filled}/${sum.orders.total} · ${sum.poured} L poured`, x + 26, y + 68, { size: 13, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      const head = `${season} HARVEST: ${sum.kg.toFixed(1)} kg`;
+      text(ctx, head, x + 24, y + 44, { size: 32, weight: 'bold', font: SERIF, color: PAL.ink });
+      drawStars(ctx, x + 24 + measure(ctx, head, 32, 'bold', SERIF) + 30, y + 32, sum.stars);
+      text(ctx, `target ${sum.target.toFixed(1)} kg · ${sum.coins} coins earned · orders ${sum.orders.filled}/${sum.orders.total} · ${sum.poured} L poured`, x + 26, y + 68, { size: 13, weight: 'bold', color: PAL.inkSoft, font: SANS });
 
       // bars per crop
       text(ctx, 'PICKED, BY CROP', x + 26, y + 98, { size: 11, weight: 'bold', color: PAL.inkSoft });
@@ -84,6 +86,7 @@ export function createResultsScreen(app) {
         else text(ctx, e.kind === 'slugs' ? 'S' : e.kind === 'aphids' ? 'A' : e.kind === 'grubs' ? 'G' : '•', px, gy + 28, { size: 10, weight: 'bold', align: 'center', color: PAL.bad });
       }
       for (let d = 1; d <= 12; d += 1) text(ctx, String(d), gx + 10 + ((d - 1) / 11) * (gw - 20), gy + gh + 12, { size: 9, align: 'center', color: PAL.inkSoft });
+      text(ctx, 'A aphids · S slugs · G grubs · • pigeons', gx + gw, y + 98, { size: 10, align: 'right', color: PAL.bad, font: SANS });
 
       // what went wrong, and the fix
       text(ctx, 'WHAT WENT WRONG — AND THE FIX', gx, y + 278, { size: 11, weight: 'bold', color: PAL.inkSoft });
@@ -111,7 +114,7 @@ export function createResultsScreen(app) {
         ctx.stroke();
         text(ctx, `${i + 1}  ${u.name}`, bx + 14, by + 26, { size: 15, weight: 'bold', font: SERIF });
         text(ctx, u.text, bx + 14, by + 50, { size: 11.5, color: PAL.inkSoft, maxWidth: 266 });
-        s.buttons.add(bx, by, 290, 72, () => choose(i), String(i + 1));
+        s.buttons.add(bx, by, 290, 72, () => choose(i), String(i + 1), `upgrade:${i + 1}`);
       });
       text(ctx, 'Press 1, 2 or 3 to choose and begin the next season', x + 476, y + 566, { size: 11, align: 'center', color: PAL.inkSoft });
     },

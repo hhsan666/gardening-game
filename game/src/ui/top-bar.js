@@ -4,6 +4,8 @@ import { SEASONS, DAYS_PER_SEASON } from '../data/seasons.js';
 import { CROPS } from '../data/crops-catalog.js';
 import { ORDERS } from '../data/orders-catalog.js';
 import { formatClock } from '../core/day-clock.js';
+import { nextOrder } from '../market/orders.js';
+import { cropById } from '../data/crops-catalog.js';
 import { weatherIcon } from './icons.js';
 import { text, SERIF, SANS } from '../render/text.js';
 import { PAL } from '../render/palette.js';
@@ -44,6 +46,13 @@ export function drawTopBar(ctx, state) {
   text(ctx, formatClock(state.minutes), cx, 18, { size: 15, weight: 'bold', font: SERIF });
   text(ctx, `${state.coins} coins`, cx, 33, { size: 11, weight: 'bold', color: '#8a6a1a', font: SANS });
 
+  // the next order from the village
+  const order = nextOrder(state);
+  if (order) {
+    const ox = cx + 78;
+    text(ctx, `ORDER · day ${order.by}`, ox, 16, { size: 9, weight: 'bold', color: PAL.inkSoft, font: SANS });
+    text(ctx, `${order.person.name.split(' ')[0]}: ${order.have}/${order.qty} ${cropById(order.crop).name}`, ox, 31, { size: 11.5, weight: 'bold', color: order.have >= order.qty ? PAL.good : PAL.ink, font: SANS });
+  }
   // the scale of the game
   const scale = `${CROPS.length} CROPS · 4 SEASONS · 3 SOIL LAYERS · ${ORDERS.length} ORDERS`;
   text(ctx, scale, 1014, 25, { size: 11.5, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });

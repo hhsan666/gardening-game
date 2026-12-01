@@ -26,8 +26,8 @@ export const PAL = {
   grass: '#7fae58',
   grassDark: '#5d8a42',
   // dry and wet colours of the three layers: top loam, sandy subsoil, deep clay
-  layersDry: ['#7a5638', '#a8825a', '#b47d64'],
-  layersWet: ['#3e2a1c', '#5f4630', '#6d4a44'],
+  layersDry: ['#8a6442', '#b8915f', '#c08a6c'],
+  layersWet: ['#45301f', '#6a4d33', '#76504a'],
   path: '#9a7b5c',
   sky: ['#9cc8dc', '#f4e6c8'],
 };

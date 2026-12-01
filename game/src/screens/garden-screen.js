@@ -23,6 +23,7 @@ import { drawBedCovers } from '../render/bed-covers.js';
 import { drawGardener } from '../render/gardener.js';
 import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updateParticles, drawParticles } from '../render/particles.js';
 import { drawWeatherFx } from '../render/weather-fx.js';
+import { drawPourStream } from '../render/water-arc.js';
 import { text, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
 import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
@@ -42,7 +43,7 @@ const POSE = { pour: 'pour', sow: 'plant', harvest: 'pick', clear: 'plant', pest
 
 export function createGardenScreen(app) {
   const s = {
-    focus: 0,
+    focus: 4,
     job: null,
     queued: null,
     panel: null,
@@ -102,13 +103,19 @@ export function createGardenScreen(app) {
 
   function endDay() {
     const st = state();
+    // putting the tools away takes Ottilie to dusk, whatever the hour
+    st.minutes = Math.max(st.minutes, DAY_LENGTH - 40);
     const choice = choiceForTonight(st);
     if (choice) { s.choice = choice; s.panel = 'choice'; return; }
     app.goNight(null);
   }
 
   return {
-    enter() { s.job = null; s.queued = null; s.panel = null; s.choice = null; },
+    /** True while Ottilie is walking to or doing a job (read by the capture script to pace itself). */
+    isBusy: () => Boolean(s.job) || s.pourLeft > 0,
+    panelOpen: () => s.panel,
+    findButton: (id) => s.buttons.find(id),
+    enter() { s.job = null; s.queued = null; s.panel = null; s.choice = null; if (app.morningMessage) { showToast(s.toast, app.morningMessage, 512, 210); app.morningMessage = null; } },
     update(dt, input) {
       const st = state();
       const player = st.player;
@@ -149,6 +156,8 @@ export function createGardenScreen(app) {
           startJob(inSub ? 'grubs' : smartActionFor(st, hovered), hovered);
         }
       }
+      // right-click pulls up whatever grows on a plot (to make room for the next crop)
+      if (input.mouse.rightClicked && hovered >= 0 && st.plots[hovered].plant) startJob('clear', hovered);
       // keys for jobs
       if (input.hit('r')) startJob('refill');
       const front = plotInFront();
@@ -210,6 +219,7 @@ export function createGardenScreen(app) {
       drawBees(ctx, st.plots, t, st.season, today.id);
       const rose = drawGardener(ctx, st.player, st.can, t);
       if (s.pourLeft > 0 && rose && s.pourTarget != null) {
+        drawPourStream(ctx, rose, st.plots[s.pourTarget].x, t, Math.min(1, s.pourLeft * 3));
         emitWaterArc(s.particles, rose, st.plots[s.pourTarget].x, s.rng.next);
         if (s.rng.next() < 0.5) emitSplash(s.particles, st.plots[s.pourTarget].x + (s.rng.next() - 0.5) * 18, GROUND_Y - 2, 2, s.rng.next);
       }

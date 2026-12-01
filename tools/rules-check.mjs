@@ -13,6 +13,8 @@ import { cropById, CROPS } from '../game/src/data/crops-catalog.js';
 import { frostOvernight } from '../game/src/weather/frost.js';
 import { WEATHER } from '../game/src/data/weather-table.js';
 import { makeRng } from '../game/src/core/rng.js';
+import { beginNextSeason } from '../game/src/season/next-season.js';
+import { evaporateTopsoil } from '../game/src/soil/evaporation.js';
 
 let failures = 0;
 const check = (name, ok, detail = '') => {
@@ -111,6 +113,57 @@ const nights = (g, n) => { for (let k = 0; k < n; k += 1) { runNight(g); g.day =
 {
   const run = () => { const g = newGame(42); g.selectedSeed = 'radish'; sowSeed(g, 3); nights(g, 5); return JSON.stringify(g.plots); };
   check('same seed, same garden', run() === run());
+}
+
+// 9. A whole year turns: four seasons of twelve nights each, then year 2, with each season's own weather.
+{
+  const g = newGame(77);
+  const seasonsSeen = new Set();
+  for (let n = 0; n < 48; n += 1) {
+    seasonsSeen.add(g.season);
+    runNight(g);
+    g.day += 1;
+    if (g.day > 12) beginNextSeason(g);
+    startMorning(g);
+  }
+  check('a year of 48 nights reaches year 2 through all four seasons', g.year === 2 && g.season === 0 && seasonsSeen.size === 4, `year ${g.year} season ${g.season}`);
+}
+
+// 10. Mulch keeps water in the topsoil; a legume beside a plot feeds it.
+{
+  const a = { water: [10, 0, 0], mulch: 0 };
+  const b = { water: [10, 0, 0], mulch: 3 };
+  evaporateTopsoil(a, WEATHER.sun, { season: 1 });
+  evaporateTopsoil(b, WEATHER.sun, { season: 1 });
+  check('straw mulch keeps more topsoil water on a sunny day', b.water[0] > a.water[0], `bare ${a.water[0].toFixed(1)} mm, mulched ${b.water[0].toFixed(1)} mm`);
+  const g = sunnyGame(3);
+  g.plots[0].plant = newPlant('peas', 1);
+  g.plots[0].plant.growth = 0.5;
+  g.plots[1].plant = newPlant('cabbage', 1);
+  g.plots[1].plant.growth = 0.5;
+  g.plots[2].plant = newPlant('cabbage', 1);
+  g.plots[2].plant.growth = 0.5;
+  const f1 = g.plots[1].soil.fert;
+  const f2 = g.plots[2].soil.fert;
+  runNight(g);
+  check('cabbage beside peas keeps more fertility than cabbage without', (g.plots[1].soil.fert - f1) > (g.plots[2].soil.fert - f2), `beside peas ${(g.plots[1].soil.fert - f1).toFixed(1)}, without ${(g.plots[2].soil.fert - f2).toFixed(1)}`);
+}
+
+// 11. Out of season is slower: the same tomato grows faster in summer than in winter.
+{
+  const grow = (season) => {
+    const g = sunnyGame(11);
+    g.season = season;
+    const p = g.plots[5];
+    p.plant = newPlant('tomato', 1);
+    p.plant.growth = 0.5;
+    p.soil.water = [9, 12, 20];
+    runNight(g);
+    return p.plant.growth - 0.5;
+  };
+  const summer = grow(1);
+  const winter = grow(3);
+  check('a tomato grows faster in summer than in winter', summer > winter * 2, `summer +${summer.toFixed(3)}, winter +${winter.toFixed(3)}`);
 }
 
 // 8. Every crop can be drawn at every stage without throwing (catches typos in the catalogue).

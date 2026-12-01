@@ -4,7 +4,9 @@ export function createButtons() {
   return {
     list: [],
     clear() { this.list = []; },
-    add(x, y, w, h, onClick, key = null) { this.list.push({ x, y, w, h, onClick, key }); },
+    add(x, y, w, h, onClick, key = null, id = null) { this.list.push({ x, y, w, h, onClick, key, id }); },
+    /** The rectangle of the button with this id, for tests and the capture script. */
+    find(id) { const b = this.list.find((e) => e.id === id); return b ? { x: b.x, y: b.y, w: b.w, h: b.h } : null; },
     /** Run the click under the mouse, or the button whose key was pressed. Returns true if one ran. */
     handle(input) {
       for (const b of this.list) {

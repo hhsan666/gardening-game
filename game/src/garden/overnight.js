@@ -2,16 +2,13 @@
 // reach and grows by what it got; water sinks one layer; soil, worms and pests take their turn;
 // then the calendar turns, the next day's frost or rain arrives, and orders are settled.
 // Everything worth telling is collected into the morning report, with its numbers.
-import { cropById } from '../data/crops-catalog.js';
-import { WEATHER } from '../data/weather-table.js';
-import { makeRng, hashSeed } from '../core/rng.js';
-import { evaporateTopsoil } from '../soil/evaporation.js';
 import { sinkWaterOvernight } from '../soil/water-sinks-overnight.js';
+import { drinkFromReachedLayers } from '../roots/roots-drink-where-they-reach.js';
+import { evaporateTopsoil } from '../soil/evaporation.js';
 import { rainOnSoil, rainIntoButt } from '../soil/rain-and-runoff.js';
 import { feedOvernight } from '../soil/fertility.js';
 import { wormsOvernight } from '../soil/worms.js';
 import { moistureOf } from '../soil/soil-layers.js';
-import { drinkFromReachedLayers } from '../roots/roots-drink-where-they-reach.js';
 import { growthBreakdown } from '../crops/growth-per-day.js';
 import { stageIndex, STAGE_LABELS } from '../crops/stages.js';
 import { stressOvernight, ripenessOvernight } from '../crops/health-and-stress.js';
@@ -27,6 +24,9 @@ import { weatherOn } from '../weather/forecast.js';
 import { easeGlutOvernight } from '../market/prices.js';
 import { settleOrders } from '../market/orders.js';
 import { absoluteDay } from '../calendar/calendar.js';
+import { cropById } from '../data/crops-catalog.js';
+import { WEATHER } from '../data/weather-table.js';
+import { makeRng, hashSeed } from '../core/rng.js';
 
 /** Run one night. Mutates state; returns the report the night screen shows. */
 export function runNight(state) {

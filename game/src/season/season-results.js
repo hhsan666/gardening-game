@@ -10,7 +10,7 @@ export function seasonSummary(state) {
   const perCrop = CROPS.filter((c) => s.harvested[c.id]).map((c) => ({ crop: c, units: s.harvested[c.id], kg: s.harvested[c.id] * c.kg }))
     .sort((a, b) => b.kg - a.kg);
   const kg = perCrop.reduce((a, c) => a + c.kg, 0);
-  const target = 4 + state.season * 3 + (state.year - 1) * 6;
+  const target = [2.5, 4, 5, 3][state.season] * (1 + 0.3 * (state.year - 1));
   const stars = kg >= target * 2 ? 3 : kg >= target ? 2 : kg > 0 ? 1 : 0;
   const ordersHere = ORDERS.filter((o) => o.season === state.season);
   const filled = state.orders.filled.filter((k) => k.startsWith(`${state.season}:`)).length;

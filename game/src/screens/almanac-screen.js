@@ -22,7 +22,7 @@ export function createAlmanacScreen(app) {
       ctx.fillStyle = '#efe4c8';
       ctx.fillRect(0, 0, 1024, 640);
       text(ctx, "OLD HESPER'S ALMANAC", 22, 36, { size: 24, weight: 'bold', font: SERIF, color: PAL.terracotta });
-      text(ctx, `${CROPS.length} crops × 5 stages · roots to scale · sow-today verdict for ${SEASONS[st.season].name} day ${st.day}`, 330, 32, { size: 12, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      text(ctx, `${CROPS.length} crops × 5 stages · roots to scale · sow-today verdict for ${SEASONS[st.season].name} day ${st.day}`, 1012, 32, { size: 12, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });
       STAGE_NAMES.forEach((n, k) => {
         for (let c = 0; c < 3; c += 1) text(ctx, n, 136 + c * 336 + k * 40 + 18, 56, { size: 9, align: 'center', color: PAL.inkSoft, font: SANS });
       });

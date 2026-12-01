@@ -10,6 +10,7 @@ const LINES = [
   ['R', 'refill the can at the rain butt (free) or the tap (1 coin / 2 L)'],
   ['C · V · F', 'compost (+20 fertility) · straw mulch · fleece the bed against frost'],
   ['Click a grub', 'dig a chafer grub out of the subsoil'],
+  ['Right-click a plot', 'pull up what grows there, to sow something else'],
   ['M', "Ferris's stall: sell the basket, buy seed"],
   ['B', 'the Almanac: every crop, stage by stage'],
   ['Enter', 'end the day — water sinks one layer overnight'],

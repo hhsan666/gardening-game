@@ -42,5 +42,5 @@ export function plotAt(x, y) {
 /** Where Ottilie stands to work plot i, from the side she is coming from. */
 export function workSpot(i, fromX) {
   const cx = plotCenterX(i);
-  return fromX <= cx ? { x: cx - 50, facing: 1 } : { x: cx + 50, facing: -1 };
+  return fromX <= cx ? { x: cx - 74, facing: 1 } : { x: cx + 74, facing: -1 };
 }

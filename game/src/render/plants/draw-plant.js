@@ -15,6 +15,9 @@ import { drawTomato, drawPepper, drawAubergine, drawCourgette } from './fruiting
 import { drawPumpkin, drawStrawberry, drawCorn, drawSunflower } from './sprawlers-and-tall.js';
 import { drawBasil, drawMarigold } from './herbs-flowers.js';
 
+/** Plants in the beds are drawn a third larger than the almanac's, so the beds read as lush. */
+export const PLANT_SCALE = 1.32;
+
 const DRAW = {
   lettuce: drawLettuce, spinach: drawSpinach, kale: drawKale, cabbage: drawCabbage,
   radish: drawRadish, carrot: drawCarrot, parsnip: drawParsnip, beetroot: drawBeetroot, turnip: drawTurnip, potato: drawPotato, loamberry: drawLoamberry,
@@ -63,7 +66,11 @@ export function drawPlotPlant(ctx, plot, t, { night = 0 } = {}) {
   drawRoots(ctx, x, depth, { seed: plot.index * 3 + 1, thirsty, t, night });
   const stress = Math.max(0, Math.min(0.75, (100 - plant.health) / 110 + (plant.dryNights > 0 ? 0.25 : 0)));
   const droop = thirsty ? 0.35 : 0;
-  drawCropAt(ctx, plant.id, plant.growth, x, y, t, { stress, droop });
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(PLANT_SCALE, PLANT_SCALE);
+  drawCropAt(ctx, plant.id, plant.growth, 0, 0, t + x * 0.01, { stress, droop });
+  ctx.restore();
   if (plant.aphids) drawAphids(ctx, x, y, plant.growth);
   if (plant.slug) drawSlug(ctx, x + 8, y - 4);
   if (stageIndex(plant.growth) >= 4) drawRipeGlint(ctx, x, y - 30, t);

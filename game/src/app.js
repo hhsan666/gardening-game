@@ -1,7 +1,7 @@
 // The game as a whole: which screen is showing, the garden's state, input, sound and music.
 // Screens ask the app to move on (goNight, goResults, …); the app owns the one state object.
-import { newGame } from './garden/garden-state.js';
 import { startMorning } from './garden/overnight.js';
+import { newGame } from './garden/garden-state.js';
 import { createTitleScreen } from './screens/title-screen.js';
 import { createGardenScreen } from './screens/garden-screen.js';
 import { createNightScreen } from './screens/night-screen.js';
@@ -30,7 +30,7 @@ export function createApp(seed) {
     startMorning(app.state);
     go('garden');
   };
-  app.goGarden = (message) => { go('garden'); if (message) app.morningMessage = message; };
+  app.goGarden = (message) => { app.morningMessage = message ?? null; go('garden'); };
   app.goNight = (line) => go('night', line);
   app.goResults = () => go('results');
   app.goAlmanac = () => go('almanac');
@@ -42,6 +42,9 @@ export function createApp(seed) {
     tickMusic(app.music, app.audio, app.state.season, t);
   };
   app.draw = (ctx, t) => app.screen.draw(ctx, t);
+  app.isBusy = () => app.screenName === 'garden' && screens.garden.isBusy();
+  app.panel = () => (app.screenName === 'garden' ? screens.garden.panelOpen() : null);
+  app.findButton = (id) => (app.screen.findButton ? app.screen.findButton(id) : null);
   go('title');
   return app;
 }

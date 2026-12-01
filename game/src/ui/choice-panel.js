@@ -4,9 +4,9 @@ import { text, panel, roundRect, SANS, SERIF } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
 export function drawChoicePanel(ctx, choice, buttons, onPick) {
-  const x = 470;
-  const y = 52;
-  const w = 540;
+  const x = 14;
+  const y = 132;
+  const w = 500;
   panel(ctx, x, y, w, 154, { fill: 'rgba(251,246,234,0.97)' });
   ctx.fillStyle = choice.kind === 'frost' ? '#5aa0d8' : choice.kind === 'storm' ? '#5f6874' : '#e8602a';
   ctx.fillRect(x, y, 6, 154);

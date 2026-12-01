@@ -7,6 +7,8 @@ import { drawWateringCan } from './watering-can.js';
 import { mix } from './palette.js';
 
 const C = PEOPLE.ottilie.colors;
+/** Ottilie is drawn a little larger than life so she reads at a glance beside the beds. */
+const SCALE = 1.22;
 
 /** Returns the position of the can's rose (for the water arc) after drawing. */
 export function drawGardener(ctx, player, canState, t, night = 0) {
@@ -22,8 +24,9 @@ export function drawGardener(ctx, player, canState, t, night = 0) {
   const head = shoulder - 20;
 
   ctx.save();
-  ctx.translate(x, 0);
-  ctx.scale(f, 1);
+  ctx.translate(x, foot);
+  ctx.scale(f * SCALE, SCALE);
+  ctx.translate(0, -foot);
   // legs and boots
   const legs = [[-5, walk * 6], [5, -walk * 6]];
   for (const [ox, sw] of legs) {
@@ -101,5 +104,5 @@ export function drawGardener(ctx, player, canState, t, night = 0) {
     ctx.beginPath(); ctx.arc(handX + 3, handY + 4, 2, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
-  return rose ? { x: x + rose.x * f, y: rose.y } : null;
+  return rose ? { x: x + rose.x * f * SCALE, y: foot + (rose.y - foot) * SCALE } : null;
 }

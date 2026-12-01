@@ -54,14 +54,14 @@ export function drawParticles(ctx, ps) {
     if (p.kind === 'drop') {
       ctx.fillStyle = alpha(PAL.water, 0.9);
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 2.1, 3.4, Math.atan2(p.vy, p.vx) + Math.PI / 2, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, 2.6, 4.2, Math.atan2(p.vy, p.vx) + Math.PI / 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.fillRect(p.x - 0.6, p.y - 1.6, 1.2, 1.2);
     } else if (p.kind === 'splash') {
       ctx.fillStyle = alpha(PAL.waterLight, a);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
       ctx.fill();
     } else if (p.kind === 'dust') {
       ctx.fillStyle = `rgba(120,90,60,${a * 0.8})`;
