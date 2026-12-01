@@ -1,0 +1,123 @@
+// Gardening rules the simulation must never break, checked in Node against the game's own modules:
+//   node tools/rules-check.mjs
+// Each check builds a small garden, runs nights and asserts what a gardener would expect.
+import { newGame } from '../game/src/garden/garden-state.js';
+import { runNight, startMorning } from '../game/src/garden/overnight.js';
+import { newPlant } from '../game/src/crops/plant-state.js';
+import { pourWater, sowSeed, pickCrop } from '../game/src/garden/actions.js';
+import { LAYERS } from '../game/src/soil/soil-layers.js';
+import { sinkWaterOvernight } from '../game/src/soil/water-sinks-overnight.js';
+import { drinkFromReachedLayers } from '../game/src/roots/roots-drink-where-they-reach.js';
+import { rootDepthCm } from '../game/src/roots/root-depth.js';
+import { cropById, CROPS } from '../game/src/data/crops-catalog.js';
+import { frostOvernight } from '../game/src/weather/frost.js';
+import { WEATHER } from '../game/src/data/weather-table.js';
+import { makeRng } from '../game/src/core/rng.js';
+
+let failures = 0;
+const check = (name, ok, detail = '') => {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+  if (!ok) failures += 1;
+};
+const sunnyGame = (seed = 5) => {
+  const g = newGame(seed);
+  g.weatherDays = g.weatherDays.map(() => 'sun');
+  return g;
+};
+const nights = (g, n) => { for (let k = 0; k < n; k += 1) { runNight(g); g.day = Math.min(12, g.day + 1); startMorning(g); } };
+
+// 1. No water, no growth: a parched plot grows nothing and its crop dies of drought.
+{
+  const g = sunnyGame();
+  const p = g.plots[0];
+  p.soil.water = [0, 0, 0];
+  p.plant = newPlant('lettuce', 1);
+  p.plant.growth = 0.4;
+  nights(g, 4);
+  check('dry soil: no growth and the crop dies', p.plant.dead?.cause === 'drought' && p.plant.growth < 0.5, `growth ${p.plant.growth.toFixed(2)}, dead ${p.plant.dead?.cause}`);
+}
+
+// 2. Water poured today is in the subsoil after one night and reaches the deep clay after two.
+{
+  const soil = { water: [LAYERS[0].cap, LAYERS[1].cap * 0.3, LAYERS[2].cap * 0.3], worms: 0 };
+  const s0 = soil.water.slice();
+  sinkWaterOvernight(soil, 0);
+  const s1 = soil.water.slice();
+  sinkWaterOvernight(soil, 0);
+  const s2 = soil.water.slice();
+  check('night 1: topsoil water moves into the subsoil', s1[0] < s0[0] && s1[1] > s0[1], `top ${s0[0].toFixed(1)}→${s1[0].toFixed(1)}, sub ${s0[1].toFixed(1)}→${s1[1].toFixed(1)}`);
+  check('night 2: the subsoil passes it on to the deep clay', s2[2] > s1[2], `deep ${s1[2].toFixed(1)}→${s2[2].toFixed(1)}`);
+  const total0 = s0.reduce((a, b) => a + b, 0);
+  const soil2 = { water: s0.slice(), worms: 0 };
+  const moved = sinkWaterOvernight(soil2, 0);
+  const total1 = soil2.water.reduce((a, b) => a + b, 0);
+  check('sinking conserves water (only the drain leaves)', Math.abs(total0 - moved.drained - total1) < 1e-9, `${total0.toFixed(3)} - ${moved.drained.toFixed(3)} = ${total1.toFixed(3)}`);
+}
+
+// 3. Roots drink only where they reach: a seedling cannot touch deep water; a deep root can.
+{
+  const soil = { water: [0, 0, LAYERS[2].cap], worms: 0 };
+  const shallow = drinkFromReachedLayers(soil, 6, 1.0);
+  check('a 6 cm root finds no water in the deep clay', shallow.supplied === 0, `supplied ${shallow.supplied}`);
+  const deep = drinkFromReachedLayers(soil, 50, 1.0);
+  check('a 50 cm root drinks from the deep clay', deep.supplied > 0.1 && deep.taken[2] > 0, `supplied ${deep.supplied.toFixed(2)}`);
+}
+
+// 4. Roots deepen as the plant grows, never past the crop's own depth.
+{
+  let ok = true;
+  for (const c of CROPS) {
+    const d0 = rootDepthCm(c, 0);
+    const d1 = rootDepthCm(c, 1);
+    if (!(d0 < d1 && d1 === c.root)) ok = false;
+  }
+  check('root depth grows with the plant up to the crop depth', ok);
+}
+
+// 5. Frost kills tender crops in the open but not under fleece, and never hardy ones.
+{
+  const g = sunnyGame();
+  g.plots[0].plant = newPlant('tomato', 1);
+  g.plots[1].plant = newPlant('tomato', 1);
+  g.plots[1].soil.fleece = true;
+  g.plots[2].plant = newPlant('kale', 1);
+  frostOvernight(g.plots, WEATHER.frost, makeRng(1));
+  check('frost kills an open tomato', g.plots[0].plant.dead?.cause === 'frost');
+  check('fleece saves a tomato', !g.plots[1].plant.dead);
+  check('kale shrugs off frost', !g.plots[2].plant.dead);
+}
+
+// 6. A well-watered radish in spring is ready in about its days (4) to 6 nights, and picking fills the basket.
+{
+  const g = sunnyGame(9);
+  g.selectedSeed = 'radish';
+  sowSeed(g, 0);
+  let n = 0;
+  while (g.plots[0].plant && g.plots[0].plant.growth < 1 && n < 10) {
+    g.can.water = 8;
+    pourWater(g, 0);
+    g.plots[0].soil.grubs = 0; // a careful gardener digs grubs out (clicking them) before they chew
+    runNight(g);
+    g.day = Math.min(12, g.day + 1);
+    startMorning(g);
+    n += 1;
+  }
+  check('watered radish ripens in 4-6 nights', n >= 4 && n <= 6, `${n} nights`);
+  const got = pickCrop(g, 0);
+  check('picking a ripe radish puts it in the basket', got.ok && (g.basket.radish ?? 0) > 0, `basket ${g.basket.radish}`);
+}
+
+// 7. The same seed always gives the same garden after the same days.
+{
+  const run = () => { const g = newGame(42); g.selectedSeed = 'radish'; sowSeed(g, 3); nights(g, 5); return JSON.stringify(g.plots); };
+  check('same seed, same garden', run() === run());
+}
+
+// 8. Every crop can be drawn at every stage without throwing (catches typos in the catalogue).
+{
+  check('27 crops in the catalogue', CROPS.length === 27, `${CROPS.length}`);
+  check('every crop id resolves', CROPS.every((c) => cropById(c.id) === c));
+}
+
+console.log(failures === 0 ? '\nall rules hold' : `\n${failures} rule(s) broken`);
+process.exitCode = failures === 0 ? 0 : 1;

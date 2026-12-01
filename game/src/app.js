@@ -1,0 +1,47 @@
+// The game as a whole: which screen is showing, the garden's state, input, sound and music.
+// Screens ask the app to move on (goNight, goResults, …); the app owns the one state object.
+import { newGame } from './garden/garden-state.js';
+import { startMorning } from './garden/overnight.js';
+import { createTitleScreen } from './screens/title-screen.js';
+import { createGardenScreen } from './screens/garden-screen.js';
+import { createNightScreen } from './screens/night-screen.js';
+import { createResultsScreen } from './screens/results-screen.js';
+import { createAlmanacScreen } from './screens/almanac-screen.js';
+import { createAudio } from './audio/audio-engine.js';
+import { createMusic, tickMusic } from './audio/music.js';
+
+export function createApp(seed) {
+  const app = { seed, state: newGame(seed), audio: createAudio(), music: createMusic(), screen: null, previous: null, toastOnEnter: null };
+  const screens = {
+    title: createTitleScreen(app),
+    garden: createGardenScreen(app),
+    night: createNightScreen(app),
+    results: createResultsScreen(app),
+    almanac: createAlmanacScreen(app),
+  };
+  const go = (name, arg) => {
+    app.previous = app.screenName;
+    app.screenName = name;
+    app.screen = screens[name];
+    app.screen.enter(arg);
+  };
+  app.newGarden = () => {
+    app.state = newGame(app.seed);
+    startMorning(app.state);
+    go('garden');
+  };
+  app.goGarden = (message) => { go('garden'); if (message) app.morningMessage = message; };
+  app.goNight = (line) => go('night', line);
+  app.goResults = () => go('results');
+  app.goAlmanac = () => go('almanac');
+  app.back = () => go(app.previous && app.previous !== 'almanac' ? app.previous : 'title');
+  app.update = (dt, input, t) => {
+    if (input.pressed.size > 0 || input.mouse.clicked) app.audio.start();
+    if (input.hit('`')) app.audio.toggleMute();
+    app.screen.update(dt, input);
+    tickMusic(app.music, app.audio, app.state.season, t);
+  };
+  app.draw = (ctx, t) => app.screen.draw(ctx, t);
+  go('title');
+  return app;
+}

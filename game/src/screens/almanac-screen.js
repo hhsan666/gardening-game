@@ -1,0 +1,61 @@
+// Old Hesper's Almanac: all 27 crops, each drawn at its five stages (seed, sprout, leaf, flower,
+// ripe) with its days to ripen, root depth, seasons, water band and whether to sow it today.
+import { CROPS } from '../data/crops-catalog.js';
+import { SEASONS } from '../data/seasons.js';
+import { sowingVerdict } from '../calendar/planting-windows.js';
+import { drawCropAt } from '../render/plants/draw-plant.js';
+import { text, panel, SANS, SERIF } from '../render/text.js';
+import { PAL } from '../render/palette.js';
+
+const NATURAL = { tall: 190, vine: 140, fruit: 125, bulb: 80, leafy: 80, root: 60, herb: 55, flower: 55 };
+const STAGE_G = [0.05, 0.25, 0.55, 0.85, 1];
+const STAGE_NAMES = ['seed', 'sprout', 'leaf', 'flower', 'ripe'];
+
+export function createAlmanacScreen(app) {
+  return {
+    enter() {},
+    update(dt, input) {
+      if (input.hit('b', 'Escape', 'Enter') || input.mouse.clicked) app.back();
+    },
+    draw(ctx, t) {
+      const st = app.state;
+      ctx.fillStyle = '#efe4c8';
+      ctx.fillRect(0, 0, 1024, 640);
+      text(ctx, "OLD HESPER'S ALMANAC", 22, 36, { size: 24, weight: 'bold', font: SERIF, color: PAL.terracotta });
+      text(ctx, `${CROPS.length} crops × 5 stages · roots to scale · sow-today verdict for ${SEASONS[st.season].name} day ${st.day}`, 330, 32, { size: 12, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      STAGE_NAMES.forEach((n, k) => {
+        for (let c = 0; c < 3; c += 1) text(ctx, n, 136 + c * 336 + k * 40 + 18, 56, { size: 9, align: 'center', color: PAL.inkSoft, font: SANS });
+      });
+      CROPS.forEach((crop, i) => {
+        const col = Math.floor(i / 9);
+        const row = i % 9;
+        const x = 12 + col * 336;
+        const y = 62 + row * 63;
+        panel(ctx, x, y, 328, 59, { fill: row % 2 ? '#f7efdb' : '#fbf6ea', r: 5, shadow: false, border: '#cdbb94' });
+        const v = sowingVerdict(crop, st.season, st.day).verdict;
+        ctx.fillStyle = v === 'best' ? PAL.good : v === 'ok' ? PAL.warn : PAL.bad;
+        ctx.beginPath(); ctx.arc(x + 10, y + 14, 4, 0, Math.PI * 2); ctx.fill();
+        text(ctx, crop.name, x + 18, y + 18, { size: 12.5, weight: 'bold', font: SANS, maxWidth: 104 });
+        const seasons = crop.seasons.map((s) => SEASONS[s].short).join('/');
+        text(ctx, `${crop.days} d${crop.regrow ? ` +${crop.regrow}` : ''} · ${seasons}`, x + 8, y + 33, { size: 9.5, color: PAL.inkSoft, font: SANS });
+        text(ctx, `roots ${crop.root} cm · wet ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%`, x + 8, y + 46, { size: 9.5, color: PAL.inkSoft, font: SANS });
+        const scale = Math.min(0.62, 40 / (NATURAL[crop.kind] ?? 80));
+        STAGE_G.forEach((g, k) => {
+          const cx = x + 142 + k * 40;
+          const base = y + 46;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cx - 19, y + 2, 38, 55);
+          ctx.clip();
+          ctx.fillStyle = '#8a6040';
+          ctx.fillRect(cx - 19, base, 38, 11);
+          ctx.translate(cx, base);
+          ctx.scale(scale, scale);
+          drawCropAt(ctx, crop.id, g, 0, 0, t * 0.3);
+          ctx.restore();
+        });
+      });
+      text(ctx, 'B / Esc / click: back to the garden', 1012, 632, { size: 10, align: 'right', color: PAL.inkSoft, font: SANS });
+    },
+  };
+}

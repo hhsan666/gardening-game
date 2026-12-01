@@ -1,0 +1,30 @@
+// Falling rain and snow over the scene, and frost rime on the ground on frost mornings.
+import { GROUND_Y } from '../garden/beds-layout.js';
+
+export function drawWeatherFx(ctx, weatherId, t, intensity = 1) {
+  if (weatherId === 'rain' || weatherId === 'storm') {
+    const n = (weatherId === 'storm' ? 140 : 80) * intensity;
+    ctx.strokeStyle = 'rgba(200,225,245,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < n; i += 1) {
+      const x = (i * 97 + t * 260) % 1060 - 20;
+      const y = (i * 53 + t * 620) % (GROUND_Y + 10);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 4, y + 12);
+    }
+    ctx.stroke();
+  }
+  if (weatherId === 'snow') {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 90 * intensity; i += 1) {
+      const x = (i * 83 + Math.sin(t + i) * 20 + t * 20) % 1024;
+      const y = (i * 41 + t * 60) % (GROUND_Y + 4);
+      ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (weatherId === 'frost' || weatherId === 'snow') {
+    ctx.fillStyle = 'rgba(236,244,252,0.75)';
+    ctx.fillRect(0, GROUND_Y - 4, 1024, 5);
+  }
+}
