@@ -23,6 +23,7 @@ export function drawToast(ctx, toast) {
   if (!m) return;
   const a = Math.min(1, 2.2 - m.t);
   ctx.globalAlpha = Math.max(0, a);
-  text(ctx, m.str, m.x, m.y - m.t * 22, { size: 15, weight: 'bold', align: 'center', color: m.good ? '#fffbe8' : '#ffd9c8', font: SANS, shadow: 'rgba(30,20,10,0.75)' });
+  // it floats up, but never into the headline and the first-days tip above y 176
+  text(ctx, m.str, m.x, Math.max(176, m.y - m.t * 22), { size: 15, weight: 'bold', align: 'center', color: m.good ? '#fffbe8' : '#ffd9c8', font: SANS, shadow: 'rgba(30,20,10,0.75)' });
   ctx.globalAlpha = 1;
 }

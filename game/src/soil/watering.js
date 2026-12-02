@@ -17,3 +17,14 @@ export function pourOnSoil(soil, litres, { deep = false } = {}) {
   }
   return landed;
 }
+
+/** Where one litre went, in the words of the cross-section: "+4 mm in the topsoil". */
+export function describeSoak(landed) {
+  const [top, sub, deep] = landed.map((mm) => Math.round(mm * 10) / 10);
+  if (top > 0 && sub > 0) return `+${top} mm topsoil, +${sub} mm subsoil`;
+  if (top > 0) return `+${top} mm in the topsoil`;
+  if (sub > 0) return `+${sub} mm straight to the subsoil`;
+  if (deep > 0) return `+${deep} mm down to the clay`;
+  return 'The soil here is full';
+}
+

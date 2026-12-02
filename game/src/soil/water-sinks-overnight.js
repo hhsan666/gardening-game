@@ -28,3 +28,8 @@ export function sinkWaterOvernight(soil, worms = soil.worms) {
 
   return { topToSub, subToDeep, drained };
 }
+
+/** Millimetres the topsoil will pass to the subsoil tonight, before worms: what the screen promises. */
+export function sinksTonightMm(soil) {
+  return Math.max(0, soil.water[0] - LAYERS[0].cap * LAYERS[0].keep) * SINK_RATE[0];
+}

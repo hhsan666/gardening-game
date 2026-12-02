@@ -2,7 +2,7 @@
 // focus: how its root-zone water turns into growth, what tonight will do to its water, and what its
 // neighbours are doing to it. Cause on the left, effect on the right.
 import { cropById } from '../data/crops-catalog.js';
-import { LAYERS, moistureOf } from '../soil/soil-layers.js';
+import { moistureOf } from '../soil/soil-layers.js';
 import { growthBreakdown } from '../crops/growth-per-day.js';
 import { reachedLayerNames } from '../roots/root-depth.js';
 import { moistureWord } from '../crops/water-response.js';
@@ -12,6 +12,7 @@ import { shadeAndCompetition } from '../neighbours/shade-and-competition.js';
 import { beeSource } from '../neighbours/pollinators.js';
 import { weatherOn } from '../weather/forecast.js';
 import { evaporationToday } from '../soil/evaporation.js';
+import { sinksTonightMm } from '../soil/water-sinks-overnight.js';
 import { text, panel, wrap, SANS, SERIF } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 import { BOTTOM_Y } from './bottom-bar.js';
@@ -61,8 +62,7 @@ export function drawExplainCards(ctx, state, focus) {
     card(ctx, 2, 'NEIGHBOURS & SOIL MEMORY', 'plan the row', 'Legumes feed the plots beside them; tall crops shade them.', PAL.inkSoft);
   }
   const top = moistureOf(plot.soil, 0);
-  const spare = Math.max(0, plot.soil.water[0] - LAYERS[0].cap * LAYERS[0].keep);
-  const sinks = (spare * 0.55).toFixed(1);
+  const sinks = sinksTonightMm(plot.soil).toFixed(1);
   card(ctx, 1, 'TONIGHT THE WATER SINKS', `${sinks} mm ↓ subsoil`,
     `Topsoil ${Math.round(top * 100)}% now; sun takes ${evaporationToday(today, state.season, { mulch: plot.soil.mulch > 0 }).toFixed(1)} mm today. Tomorrow: ${tomorrow.name}${tomorrow.rain ? ` +${tomorrow.rain} mm` : ''}.`, PAL.waterDeep);
 }

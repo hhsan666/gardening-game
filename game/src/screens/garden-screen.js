@@ -6,10 +6,10 @@ import { cropById } from '../data/crops-catalog.js';
 import { DAY_LENGTH, JOB_MINUTES } from '../core/day-clock.js';
 import { makeRng, hashSeed } from '../core/rng.js';
 import { LAYERS } from '../soil/soil-layers.js';
-import { rootDepthCm } from '../roots/root-depth.js';
 import { GROUND_Y, PLOT_W, plotAt, workSpot, depthY, WATER_BUTT_X, STALL_X } from '../garden/beds-layout.js';
 import { sowSeed, pourWater, pickCrop, clearPlot, brushPests, digGrubs, spreadCompost, laySoilMulch, fleeceBed, smartActionFor } from '../garden/actions.js';
 import { refillCan } from '../player/watering-can.js';
+import { describeSoak } from '../soil/watering.js';
 import { cycleSeed, seedList } from '../player/inventory.js';
 import { weatherOn } from '../weather/forecast.js';
 import { choiceForTonight, resolveChoice } from '../events/risk-choices.js';
@@ -25,11 +25,14 @@ import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updatePa
 import { drawWeatherFx, drawFrostComing } from '../render/weather-fx.js';
 import { drawPourStream } from '../render/water-arc.js';
 import { drawSceneLight } from '../render/scene-light.js';
-import { text, roundRect, SANS } from '../render/text.js';
+import { text, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
 import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
 import { drawExplainCards } from '../ui/explain-cards.js';
-import { drawHeadline } from '../ui/headline.js';
+import { drawHeadline, headlineNumbers } from '../ui/headline.js';
+import { drawFirstDaysTip } from '../ui/first-days-tip.js';
+import { drawSinkArrow } from '../ui/sink-arrow.js';
+import { drawEndDayButton } from '../ui/end-day-button.js';
 import { drawSoilProbe } from '../ui/soil-probe.js';
 import { drawGrowthTimelapse } from '../ui/growth-timelapse.js';
 import { ripeningForecast } from '../calendar/ripening-forecast.js';
@@ -78,7 +81,7 @@ export function createGardenScreen(app) {
     let r;
     switch (job.action) {
       case 'sow': r = sowSeed(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 9, s.rng.next); SFX.sow(app.audio); showToast(s.toast, `Sown: ${r.crop}`, at, GROUND_Y - 70); } break;
-      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); showToast(s.toast, soakWords(r.landed), at, GROUND_Y - 192); } break;
+      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); showToast(s.toast, describeSoak(r.landed), at, GROUND_Y - 192); } break;
       case 'harvest': r = pickCrop(st, job.i); if (r.ok) { emitPick(s.particles, at, GROUND_Y - 30, cropById(r.cropId).colors[0], s.rng.next); SFX.pick(app.audio); showToast(s.toast, `+${r.units} ${r.crop}${r.bees ? ' (bees +1)' : ''}${r.again ? ' · crops again' : ''}`, at, GROUND_Y - 90); } break;
       case 'clear': r = clearPlot(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 8, s.rng.next); SFX.dig(app.audio); } break;
       case 'pests': r = brushPests(st, job.i); if (r.ok) { showToast(s.toast, 'Pests brushed off', at, GROUND_Y - 80); SFX.click(app.audio); } break;
@@ -255,75 +258,4 @@ export function createGardenScreen(app) {
       if (!s.panel && st.year === 1 && st.season === 0 && st.day <= 2) drawFirstDaysTip(ctx, st);
     },
   };
-}
-
-/** A gentle tip for the first two mornings, until the player has the hang of it. */
-function drawFirstDaysTip(ctx, st) {
-  const sown = st.plots.some((p) => p.plant);
-  const tip = sown
-    ? 'Tip: click a sown plot to water it (R refills the can) · the water sinks one layer tonight · Enter ends the day'
-    : 'Tip: pick a seed packet (1-8), then click an empty plot to sow it · H shows every key';
-  // under the headline, clear of Ottilie wherever she stands, and as wide as its words
-  ctx.font = `bold 12.5px ${SANS}`;
-  const w = Math.min(1000, ctx.measureText(tip).width + 28);
-  ctx.fillStyle = 'rgba(30,24,18,0.62)';
-  ctx.fillRect(512 - w / 2, 136, w, 24);
-  text(ctx, tip, 512, 153, { size: 12.5, weight: 'bold', align: 'center', color: '#fff6e0', font: SANS });
-}
-
-/** The headline's second line: the soak in focus, in millimetres and centimetres. */
-function headlineNumbers(st, i) {
-  const plot = st.plots[i];
-  if (!plot) return '';
-  const spare = Math.max(0, plot.soil.water[0] - LAYERS[0].cap * LAYERS[0].keep);
-  const sinks = (spare * 0.55).toFixed(1);
-  if (plot.plant && !plot.plant.dead) {
-    const crop = cropById(plot.plant.id);
-    const d = rootDepthCm(crop, plot.plant.growth);
-    const where = d > 30 ? 'the deep clay' : d > 12 ? 'the subsoil' : 'the topsoil';
-    return `Plot ${i + 1}: ${sinks} mm sinks to the subsoil tonight · ${crop.name.toLowerCase()} roots at ${d} cm drink ${where}`;
-  }
-  return `Plot ${i + 1}: ${sinks} mm sinks to the subsoil tonight, the clay the night after`;
-}
-
-/** A blue arrow across the topsoil/subsoil line of the plot in focus: tonight's sinking, in mm. */
-function drawSinkArrow(ctx, plot) {
-  const spare = Math.max(0, plot.soil.water[0] - LAYERS[0].cap * LAYERS[0].keep);
-  if (spare < 0.3) return;
-  const x = plot.x - 14;
-  const y0 = depthY(4);
-  const y1 = depthY(20);
-  ctx.strokeStyle = 'rgba(160,215,245,0.95)';
-  ctx.fillStyle = 'rgba(160,215,245,0.95)';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1 - 6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 6, y1 - 8); ctx.lineTo(x + 6, y1 - 8); ctx.lineTo(x, y1); ctx.fill();
-  text(ctx, `${(spare * 0.55).toFixed(1)} mm ↓`, x - 8, y1 - 2, { size: 9.5, weight: 'bold', align: 'right', color: '#e8f6ff', font: SANS, shadow: 'rgba(0,0,0,0.6)' });
-}
-
-/** Where one litre went, in the words of the cross-section: "+4 mm in the topsoil". */
-function soakWords(landed) {
-  const [top, sub, deep] = landed.map((mm) => Math.round(mm * 10) / 10);
-  if (top > 0 && sub > 0) return `+${top} mm topsoil, +${sub} mm subsoil`;
-  if (top > 0) return `+${top} mm in the topsoil`;
-  if (sub > 0) return `+${sub} mm straight to the subsoil`;
-  if (deep > 0) return `+${deep} mm down to the clay`;
-  return 'The soil here is full';
-}
-
-/** "End the day": the night's sinking and growing, one click (or Enter) away, under the timelapse. */
-function drawEndDayButton(ctx, buttons, onEnd) {
-  const w = 124;
-  const h = 24;
-  const x = 1012 - w;
-  const y = 148;
-  ctx.fillStyle = '#2c2742';
-  roundRect(ctx, x, y, w, h, 12);
-  ctx.fill();
-  ctx.fillStyle = '#f3e7b0'; // a crescent moon
-  ctx.beginPath(); ctx.arc(x + 15, y + 12, 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2c2742';
-  ctx.beginPath(); ctx.arc(x + 18.5, y + 9.5, 6, 0, Math.PI * 2); ctx.fill();
-  text(ctx, 'End the day ⏎', x + 28, y + 16.5, { size: 11.5, weight: 'bold', color: '#fff6e0', font: SANS });
-  buttons.add(x, y, w, h, onEnd, null, 'endday');
 }
