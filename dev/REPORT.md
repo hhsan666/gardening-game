@@ -21,7 +21,7 @@
 | 1 | 12/02 13:28 | 4,297 | v1 | 64 | 717,348 | 上 717,740〜719,569 / 下 713,906〜716,286 |
 | 2 | 12/02 19:18 | 5,501 | v3 | 13 | 798,271 | 上 804,649〜829,162 / 下 767,148〜793,480 |
 | 3 | 12/03 01:10 | 6,068 | v9 | 12 | 793,944 | 上 799,827〜838,957 / 下 769,516〜782,972 |
-| 決勝 | 未公開（本報告の作成時点 07:42） | — | 最終版 | — | — | — |
+| 決勝 | 12/03 08:36 確定 | 6,505（決勝の審査の対象 970） | 最終版 | 97 | 669,271（90% 区間 310,511〜1,000,000、順位の幅 41〜966） | 50 位の境 ≈ 697,000 |
 
 全体の変動を差し引いた比較:
 - 参加数がラウンドごとに増え、上位帯のスコアも上がっています（同じ位置付近の帯が、第1ラウンドの 71万台から第2・第3ラウンドの 77万〜84万台へ）。そのため、スコアの値をそのまま比べず、順位と前後の帯で比べました。
@@ -47,7 +47,32 @@
 
 ## 5. 審査理由（自分の対戦）
 
-決勝の結果と審査記録（各対戦の判定と理由）は、結果の公開時に最終キットで公開されます。本報告の作成時点（12/03 07:42 JST）では未公開のため、公開後に追記します。
+決勝はスイス式3回戦で、各戦は提示順を入れ替えた2回の判定です（審査モデル z-ai/glm-5.3-flash）。結果は2勝1分0敗でした。
+
+| 回戦 | 相手 | 結果 |
+|---|---|---|
+| 1 | BLOOMHAVEN（最終 591 位） | 勝ち |
+| 2 | Novel Filament（最終 476 位） | 勝ち |
+| 3 | SUNWALL（最終 76 位） | 引き分け |
+
+各判定の理由（最終キットの審査記録から原文のまま。記録の時点で末尾が切れているものがあり、最後の判定の末尾にある漢字2字も記録どおりです）:
+
+- 第1回戦・BLOOMHAVEN（最終 591 位）・当方の提示位置 Entry B・差 2
+  > Both are complete: A shows beds, tool bar, seed panel and Day 11/24 calendar; B shows seed packets, harvest basket, day 8/12 and crops at labelled stages. Depth differs: B's soil layers, water sinking overnight and 'roots drink only where they reach' give a real watering choice that carries between days, while A spreads across many systems (fishing, buildings, animals) none shown paying off. Polish is even; both end days cleanly. B wins look and originality: its cross-section palette, plants at every stage and beds as hero beat A's dense panels and title card obscuring the garden. B's file-per
+- 第1回戦・BLOOMHAVEN（最終 591 位）・当方の提示位置 Entry A・差 4
+  > Both are complete playable games with beds, crops at stages, watering, seed inventory and season calendar. Criterion 2 favours A: its water sinks a layer each night across three soil depths, roots drink only where they reach, and crops pay off on schedules from 1 to 16 days with neighbour effects — soil and water visibly carry between days. B is broad (buildings, fishing, recipes) but the gardening loop itself is shallower. Criterion 4: B's whole shape mirrors an existing commercial farming game; A's cross-section soil view is its own. Criterion 5: A splits into focused files like water-sinks-
+- 第2回戦・Novel Filament（最終 476 位）・当方の提示位置 Entry A・差 3
+  > Both are playable gardening games, but A reaches much deeper on fun and depth: soil layers where water sinks one layer each night, roots that drink only where they reach (roots-drink-where-they-reach.js, deep clay), crops on varied schedules, aphids, neighbour effects and orders against a seasonal calendar. B's garden.js/crops.js offer a simpler water-or-dry loop; it is tidy and responsive but shallower. A is also far more original — its cross-section view with visible roots is its own look — while B's bed grid is safe but familiar. A's source is split into 108 files named for one job each (so
+- 第2回戦・Novel Filament（最終 476 位）・当方の提示位置 Entry B・差 2
+  > Both are complete gardening games with beds at several growth stages, a watering can, seed and harvest inventories and a season calendar, so criterion 1 is a wash. They first diverge on depth: Entry B's whole design carries water and soil between days — files like water-sinks-overnight.js, soil-layers.js, roots-drink-where-they-reach.js and fertility.js drive topsoil/subsoil/deep-clay layers, root-depth drinking, 16 orders and seasons — far beyond Entry A's crop schedules. B also shows strong polish and an original cross-section look and clean structure across 108 focused files. A keeps thebed
+- 第3回戦・SUNWALL（最終 76 位）・当方の提示位置 Entry B・差 2
+  > Both are complete, playable gardening games with beds at several growth stages, watering can, seed/harvest inventory and a season calendar, so criterion 1 is even. Depth (2) is close: A offers real plant-now choices with 'MARKET TODAY: LETTUCE ×2', fair-day rewards, multi-cut lettuce, and 'SOIL 8/10 — TOMORROW 60%' carrying water between days; B's layered water/roots sim is deep but more physics than choice. Feel (3) is even — A's day 2/4/21 shots show visible growth and a clean 'DAY 21 ENDS' summary. The decisive gap is criterion 4: A's tidy warm palette keeps the beds the hero with a legible
+- 第3回戦・SUNWALL（最終 76 位）・当方の提示位置 Entry A・差 2
+  > Both are complete, playable games with beds, watering can, seed and harvest inventory and a season calendar, so criterion 1 is even. Depth separates them: A's three-layer soil where water sinks a layer each night and roots drink only where they reach (roots 45 cm in soil-layers.js, roots-drink-where-they-reach.js) makes watering a real spatial choice, carried visibly between days; B's crops, market days and what-the-season-rewards.js are good but shallower. A's cross-section root view is also strikingly original, and its 108 well-named files edge B's structure. B is tidier and ends its day a触摸
+
+読み取れたこと:
+- 勝った判定は、土の3層・一晩一層の沈み込み・根の届く層だけで吸う仕組み（深さ）、断面の見た目の独自性、役割ごとに分けた108個のファイル（構造）を理由に挙げています。
+- 引き分けた相手（76位）には、片方の判定で「見た目」（暖かく整った配色で、畑が主役の読みやすい UI）を決め手に負けました。もう片方の判定でも、相手の方が整っていて、1日の終わりの見せ方がきれいだと書かれています。また当方の仕組みは「選択より物理寄り」と評されました。
 
 ## 6. 次回への改善点
 
@@ -57,3 +82,6 @@
 - キットの CLI が同じレベルのまま何度も再ビルドされたため、提出の直前に最新かを自動で確かめる手順を最初から用意する。
 - ツールの出力に個人を指しうる語が出る場合がある（予約の一覧など）。伏せ字リストは早い段階で広めに作り、CLI が受け付けない短い語は件数の検査だけで追う。
 - 検査用のローカルサーバーは、検査と同じコマンドの中で起動して終了させる（途中で止まって検査が失敗したため）。
+- 審査理由から: 画面の整理（畑が主役で、文字の少ない読みやすい UI）が決め手になりうる。情報量の多い表紙は深さでは評価されたが、見た目で負けた判定があった。
+- 仕組みの深さは、プレイヤーの選択（何をいつ蒔くか、市場の日に何を売るか）として画面に出す。シミュレーションの数値だけでは「物理寄り」と見られる。
+- 1日の終わりのまとめ画面（その日の結果と翌日への持ち越し）をスクリーンショットに入れると、「1日がきれいに終わる」が伝わりやすい。
