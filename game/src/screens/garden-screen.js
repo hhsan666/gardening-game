@@ -220,9 +220,11 @@ export function createGardenScreen(app) {
       drawBees(ctx, st.plots, t, st.season, today.id);
       const rose = drawGardener(ctx, st.player, st.can, t);
       if (s.pourLeft > 0 && rose && s.pourTarget != null) {
-        drawPourStream(ctx, rose, st.plots[s.pourTarget].x, t, Math.min(1, s.pourLeft * 3));
-        emitWaterArc(s.particles, rose, st.plots[s.pourTarget].x, s.rng.next);
-        if (s.rng.next() < 0.5) emitSplash(s.particles, st.plots[s.pourTarget].x + (s.rng.next() - 0.5) * 18, GROUND_Y - 2, 2, s.rng.next);
+        // the water lands at the plant's foot, just right of its stake, so the splash stays in view
+        const landX = st.plots[s.pourTarget].x + 22;
+        drawPourStream(ctx, rose, landX, t, Math.min(1, s.pourLeft * 3));
+        emitWaterArc(s.particles, rose, landX, s.rng.next);
+        if (s.rng.next() < 0.5) emitSplash(s.particles, landX + (s.rng.next() - 0.5) * 14, GROUND_Y - 2, 2, s.rng.next);
       }
       drawParticles(ctx, s.particles);
       const focusPlot = st.plots[s.focus];

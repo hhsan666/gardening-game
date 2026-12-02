@@ -8,13 +8,34 @@ export function drawPourStream(ctx, rose, targetX, t, strength = 1) {
   const midY = Math.min(rose.y, GROUND_Y) - 10;
   const wobble = Math.sin(t * 18) * 1.5;
   ctx.lineCap = 'round';
-  for (const [w, a] of [[11, 0.18], [6, 0.35], [2.5, 0.75]]) {
-    ctx.strokeStyle = `rgba(150,210,240,${a * strength})`;
+  // a glow, a blue body and a bright core, so the stream reads at a glance even when small
+  for (const [w, colour] of [[13, `rgba(170,220,245,${0.28 * strength})`], [7, `rgba(70,155,215,${0.7 * strength})`], [2.6, `rgba(232,248,255,${0.95 * strength})`]]) {
+    ctx.strokeStyle = colour;
     ctx.lineWidth = w;
     ctx.beginPath();
     ctx.moveTo(rose.x, rose.y);
     ctx.quadraticCurveTo(midX + wobble, midY, targetX, GROUND_Y - 2);
     ctx.stroke();
+  }
+  // drops riding down the arc
+  const at = (u) => {
+    const v = 1 - u;
+    return [v * v * rose.x + 2 * v * u * (midX + wobble) + u * u * targetX, v * v * rose.y + 2 * v * u * midY + u * u * (GROUND_Y - 2)];
+  };
+  for (let k = 0; k < 5; k += 1) {
+    const u = (k / 5 + t * 1.6) % 1;
+    const [dx, dy] = at(u);
+    ctx.fillStyle = `rgba(60,145,210,${0.9 * strength})`;
+    ctx.beginPath(); ctx.arc(dx + 3, dy, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(245,252,255,${strength})`;
+    ctx.beginPath(); ctx.arc(dx + 2.3, dy - 0.8, 0.9, 0, Math.PI * 2); ctx.fill();
+  }
+  // a crown of splash where it lands
+  ctx.fillStyle = `rgba(200,236,252,${0.9 * strength})`;
+  for (let k = 0; k < 7; k += 1) {
+    const a = Math.PI * (0.15 + k * 0.117);
+    const r = 7 + ((k * 3 + Math.floor(t * 24)) % 5);
+    ctx.beginPath(); ctx.arc(targetX - Math.cos(a) * r, GROUND_Y - 3 - Math.sin(a) * r * 0.8, 1.7, 0, Math.PI * 2); ctx.fill();
   }
   // spray fan at the rose
   ctx.fillStyle = `rgba(220,242,252,${0.8 * strength})`;
