@@ -207,5 +207,5 @@ function drawStars(ctx, x, y, n) {
 function barColour(crop) {
   const [r, g, b] = rgbOf(crop.colors[0]);
   const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return light > 0.75 ? mix(crop.colors[0], '#5a4a3a', 0.55) : crop.colors[0];
+  return light > 0.85 ? mix(crop.colors[0], '#5a4a3a', 0.55) : crop.colors[0];
 }
