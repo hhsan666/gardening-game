@@ -35,7 +35,7 @@ function probe() {
   const opaque = (ctx) => {
     if (ctx.globalAlpha < 0.9) return false;
     const s = ctx.fillStyle;
-    if (typeof s !== 'string') return true;
+    if (typeof s !== 'string') return false; // a gradient or pattern may be see-through: never counts as hiding text
     const rgba = s.match(/^rgba\(([^)]+)\)$/);
     if (rgba) return Number(rgba[1].split(',')[3]) >= 0.9;
     if (/^#[0-9a-f]{8}$/i.test(s)) return parseInt(s.slice(7), 16) >= 230;

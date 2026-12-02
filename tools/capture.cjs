@@ -252,6 +252,7 @@ async function main() {
     if (d === 11) {
       // the frost choice before the last night, Ottilie by the stall, the probe on the loamberry
       await key('r', 100); await idle();
+      await setPace(1); // walk at the normal pace so she stops beside the stall sign, not in front of it
       await page.keyboard.down('d');
       for (let k = 0; k < 600; k += 1) { const x = await page.evaluate(() => window.underloam.state.player.x); if (x >= 948) break; await wait(8); }
       await page.keyboard.up('d');

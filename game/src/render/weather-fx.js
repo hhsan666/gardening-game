@@ -1,5 +1,7 @@
-// Falling rain and snow over the scene, and frost rime on the ground on frost mornings.
+// Falling rain and snow over the scene, frost rime on the ground on frost mornings, and on the evening
+// before a frost the cold arriving: a blue wash low over the beds and ice beginning on the tender crops.
 import { GROUND_Y } from '../garden/beds-layout.js';
+import { cropById } from '../data/crops-catalog.js';
 
 export function drawWeatherFx(ctx, weatherId, t, intensity = 1) {
   if (weatherId === 'rain' || weatherId === 'storm') {
@@ -27,4 +29,31 @@ export function drawWeatherFx(ctx, weatherId, t, intensity = 1) {
     ctx.fillStyle = 'rgba(236,244,252,0.75)';
     ctx.fillRect(0, GROUND_Y - 4, 1024, 5);
   }
+}
+
+/** The evening before a frost night; `k` 0..1 grows as the evening draws in. */
+export function drawFrostComing(ctx, plots, t, k) {
+  if (k <= 0) return;
+  const wash = ctx.createLinearGradient(0, GROUND_Y - 170, 0, GROUND_Y + 4);
+  wash.addColorStop(0, 'rgba(190,215,240,0)');
+  wash.addColorStop(1, `rgba(190,215,240,${0.22 * k})`);
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, GROUND_Y - 170, 1024, 174);
+  ctx.fillStyle = `rgba(236,244,252,${0.45 * k})`;
+  ctx.fillRect(0, GROUND_Y - 3, 1024, 3);
+  // ice starting on the leaves of the crops that will not survive it
+  ctx.strokeStyle = `rgba(240,248,255,${0.9 * k})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const p of plots) {
+    if (!p.plant || p.plant.dead || !cropById(p.plant.id).tender) continue;
+    for (let i = 0; i < 9; i += 1) {
+      const x = p.x + Math.sin(p.index * 7.1 + i * 2.3) * 22;
+      const y = GROUND_Y - 6 - ((i * 37 + p.index * 11) % 48);
+      const r = 2 + 1.2 * Math.max(0, Math.sin(t * 2.4 + i + p.index));
+      ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+      ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+    }
+  }
+  ctx.stroke();
 }

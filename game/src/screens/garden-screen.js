@@ -22,7 +22,7 @@ import { drawStakeLabel } from '../render/stake-labels.js';
 import { drawBedCovers } from '../render/bed-covers.js';
 import { drawGardener } from '../render/gardener.js';
 import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updateParticles, drawParticles } from '../render/particles.js';
-import { drawWeatherFx } from '../render/weather-fx.js';
+import { drawWeatherFx, drawFrostComing } from '../render/weather-fx.js';
 import { drawPourStream } from '../render/water-arc.js';
 import { text, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
@@ -216,6 +216,7 @@ export function createGardenScreen(app) {
       drawGrubs(ctx, st.plots, t);
       for (const plot of st.plots) drawPlotPlant(ctx, plot, t);
       drawBedCovers(ctx, st.plots);
+      if (st.day < 12 && weatherOn(st, st.day).frost) drawFrostComing(ctx, st.plots, t, Math.min(1, Math.max(0, (st.minutes - 540) / 180)));
       drawBees(ctx, st.plots, t, st.season, today.id);
       const rose = drawGardener(ctx, st.player, st.can, t);
       if (s.pourLeft > 0 && rose && s.pourTarget != null) {
