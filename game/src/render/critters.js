@@ -5,12 +5,12 @@ import { depthY, PLOT_W } from '../garden/beds-layout.js';
 export function drawWorms(ctx, plots, t, night = 0) {
   ctx.lineCap = 'round';
   for (const plot of plots) {
-    for (let w = 0; w < Math.min(4, plot.soil.worms); w += 1) {
+    for (let w = 0; w < Math.min(2, plot.soil.worms); w += 1) {
       const x = plot.x - PLOT_W / 2 + 10 + ((plot.index * 19 + w * 23) % (PLOT_W - 20));
       const y = depthY(8 + ((plot.index * 7 + w * 11) % 20));
       const wig = Math.sin(t * 2 + w + plot.index) * 2;
       ctx.strokeStyle = night > 0.5 ? '#a07a7a' : '#d98a8a';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(x - 7, y + wig);
       ctx.quadraticCurveTo(x, y - 3 - wig, x + 7, y + wig * 0.5);

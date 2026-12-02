@@ -66,7 +66,7 @@ function drawStrata(ctx, night) {
 }
 
 function drawPebbles(ctx, night) {
-  for (let k = 0; k < 70; k += 1) {
+  for (let k = 0; k < 42; k += 1) {
     const x = (k * 151) % 1024;
     const layer = k % 3;
     const y = layerTop(layer) + 6 + ((k * 37) % Math.max(8, layerBottom(layer) - layerTop(layer) - 10));
