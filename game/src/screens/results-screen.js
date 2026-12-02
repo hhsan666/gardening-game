@@ -12,7 +12,7 @@ import { drawHills } from '../render/landscape.js';
 import { drawSoilSection } from '../render/soil-section.js';
 import { drawPlotPlant } from '../render/plants/draw-plant.js';
 import { text, panel, roundRect, measure, SANS, SERIF } from '../render/text.js';
-import { PAL } from '../render/palette.js';
+import { PAL, rgbOf, mix } from '../render/palette.js';
 import { cropPortrait, weatherIcon } from '../ui/icons.js';
 import { createButtons } from '../ui/buttons.js';
 import { drawPortrait } from '../render/portraits.js';
@@ -104,7 +104,7 @@ export function createResultsScreen(app) {
         cropPortrait(ctx, c.crop.id, x + 38, yy + 27, 26, t);
         ctx.restore();
         text(ctx, c.crop.name, x + 58, yy + 18, { size: 12, weight: 'bold', maxWidth: 100 });
-        ctx.fillStyle = c.crop.colors[0];
+        ctx.fillStyle = barColour(c.crop);
         roundRect(ctx, x + 164, yy + 7, 196 * (c.kg / maxKg) + 4, 14, 3);
         ctx.fill();
         text(ctx, `${c.units} · ${c.kg.toFixed(1)} kg`, x + 174 + 196 * (c.kg / maxKg), yy + 18, { size: 11, color: PAL.inkSoft });
@@ -201,4 +201,11 @@ function drawStars(ctx, x, y, n) {
     ctx.closePath();
     ctx.fill();
   }
+}
+
+/** A crop's bar colour: its own colour, darkened when it is too pale to see on the paper (turnip, garlic). */
+function barColour(crop) {
+  const [r, g, b] = rgbOf(crop.colors[0]);
+  const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return light > 0.75 ? mix(crop.colors[0], '#5a4a3a', 0.55) : crop.colors[0];
 }
