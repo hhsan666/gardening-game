@@ -17,6 +17,7 @@ import { beginNextSeason } from '../game/src/season/next-season.js';
 import { evaporateTopsoil } from '../game/src/soil/evaporation.js';
 import { harvestPlant } from '../game/src/crops/harvest.js';
 import { pollinationBonus } from '../game/src/neighbours/pollinators.js';
+import { growthBreakdown } from '../game/src/crops/growth-per-day.js';
 
 let failures = 0;
 const check = (name, ok, detail = '') => {
@@ -177,6 +178,22 @@ const nights = (g, n) => { for (let k = 0; k < n; k += 1) { runNight(g); g.day =
   const withBees = harvestPlant(g.plots[2], pollinationBonus(g.plots, 2)).units;
   const without = harvestPlant(g.plots[6], pollinationBonus(g.plots, 6)).units;
   check('bees from a flowering marigold add a fruit to a nearby tomato', withBees === without + 1, `with bees ${withBees}, without ${without}`);
+}
+
+// 13. The soil remembers: an aubergine after peas grows faster than after a tomato (same family).
+{
+  const g = sunnyGame(17);
+  const rateAfter = (lastCrop) => {
+    const p = g.plots[1];
+    p.soil.water = [8, 12, 20];
+    p.soil.lastCrop = lastCrop;
+    p.plant = newPlant('aubergine', 1);
+    p.plant.growth = 0.4;
+    return growthBreakdown(p, { season: 1, weather: WEATHER.sun }).rate;
+  };
+  const afterPeas = rateAfter('peas');
+  const afterTomato = rateAfter('tomato');
+  check('aubergine after peas grows faster than after a tomato', afterPeas > afterTomato * 1.2, `after peas ${afterPeas.toFixed(3)}/day, after tomato ${afterTomato.toFixed(3)}/day`);
 }
 
 // 8. Every crop can be drawn at every stage without throwing (catches typos in the catalogue).

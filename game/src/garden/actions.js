@@ -11,6 +11,7 @@ import { addTo, takeFrom } from '../player/inventory.js';
 import { neighbourPlots } from '../neighbours/adjacency.js';
 import { absoluteDay } from '../calendar/calendar.js';
 import { pollinationBonus } from '../neighbours/pollinators.js';
+import { rememberCrop } from '../soil/crop-rotation.js';
 
 const spend = (state, job) => {
   const speed = 1 - (state.upgrades.speed ?? 0);
@@ -57,6 +58,7 @@ export function pickCrop(state, i) {
 export function clearPlot(state, i) {
   const plot = state.plots[i];
   if (!plot.plant) return { ok: false, why: 'Already clear' };
+  rememberCrop(plot.soil, plot.plant.id);
   plot.plant = null;
   spend(state, 'dig');
   return { ok: true, what: 'clear' };

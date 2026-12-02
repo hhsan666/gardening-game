@@ -7,6 +7,7 @@ import { fertilityFactor } from '../soil/fertility.js';
 import { rootDepthCm } from '../roots/root-depth.js';
 import { rootZoneMoisture } from '../roots/roots-drink-where-they-reach.js';
 import { waterGrowthFactor } from './water-response.js';
+import { rotationEffect } from '../soil/crop-rotation.js';
 
 export function growthBreakdown(plot, { season, weather, neighbourGrowth = 1 }) {
   const plant = plot.plant;
@@ -21,6 +22,7 @@ export function growthBreakdown(plot, { season, weather, neighbourGrowth = 1 }) 
   const weatherF = weather.id === 'heat' ? (heatLover ? 1.1 : 0.8) : weather.id === 'cloud' ? (heatLover ? 0.9 : 1) : 1;
   const regrowing = plant.picks > 0 && crop.regrow > 0;
   const base = regrowing ? 0.3 / crop.regrow : 1 / crop.days;
-  const rate = base * water * seasonF * fert * neighbourGrowth * pests * weatherF;
-  return { crop, depth, zone, rate, factors: { water, season: seasonF, fert, neighbours: neighbourGrowth, pests, weather: weatherF } };
+  const rotation = rotationEffect(plot.soil, crop);
+  const rate = base * water * seasonF * fert * neighbourGrowth * pests * weatherF * rotation.factor;
+  return { crop, depth, zone, rate, rotationNote: rotation.note, factors: { water, season: seasonF, fert, neighbours: neighbourGrowth, pests, weather: weatherF, rotation: rotation.factor } };
 }
