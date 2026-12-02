@@ -65,7 +65,7 @@ export function drawBottomBar(ctx, state, buttons) {
   text(ctx, 'BASKET', 10, BOTTOM_Y + 85, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
   const basket = basketList(state).slice(0, 8);
   // named ("Basil ×2") when the names fit before the can, otherwise picture and count only
-  const label = (b) => `${b.crop.name.split(' ')[0]} ×${b.n}`;
+  const label = (b) => `${b.crop.name} ×${b.n}`;
   const named = basket.reduce((x, b) => x + 36 + measure(ctx, label(b), 11.5, 'bold', SANS) + 6, 72) <= 316;
   let x = 72;
   for (const b of basket) {

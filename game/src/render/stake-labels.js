@@ -27,6 +27,6 @@ export function drawStakeLabel(ctx, plot, night = 0, daysLeft = undefined) {
   const stage = STAGE_LABELS[stageIndex(plant.growth)];
   const when = daysLeft === undefined ? '' : !Number.isFinite(daysLeft) || daysLeft > 20 ? ' · 20d+' : ` · ${daysLeft}d`;
   const label = plant.dead ? 'lost' : plant.growth >= 1 ? 'Ripe!' : `${stage}${when}`;
-  text(ctx, crop.name.split(' ')[0].slice(0, 9), x + 12, y - 1.5, { size: 10, weight: 'bold', align: 'center', color: '#3a2a1a', font: SANS, maxWidth: 54 });
+  text(ctx, crop.name, x + 12, y - 1.5, { size: 10, weight: 'bold', align: 'center', color: '#3a2a1a', font: SANS, maxWidth: 54 });
   text(ctx, label, x + 12, y + 10.5, { size: 9.5, weight: 'bold', align: 'center', color: plant.dead ? '#a33' : label === 'Ripe!' ? '#2f7a3a' : '#5a4a3a', font: SANS, maxWidth: 54 });
 }
