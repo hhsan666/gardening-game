@@ -194,6 +194,10 @@ async function main() {
     log(`  summer day ${s.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')}`);
     if (d === 10) {
       await key('r', 100); await idle();
+      // carry the full can over to the stall under the awning before calling it a day
+      await page.keyboard.down('d');
+      for (let k = 0; k < 600; k += 1) { const x = await page.evaluate(() => window.underloam.state.player.x); if (x >= 948) break; await wait(8); }
+      await page.keyboard.up('d');
       await setPace(1);
       await endDay(async () => { await page.mouse.move(PLOT_X(9), 330); await wait(700); await shot('2-storm-choice.jpg'); });
       await setPace(4);
