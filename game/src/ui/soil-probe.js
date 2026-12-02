@@ -4,7 +4,7 @@ import { LAYERS, moistureOf } from '../soil/soil-layers.js';
 import { GROUND_Y, depthY, PLOT_W } from '../garden/beds-layout.js';
 import { cropById } from '../data/crops-catalog.js';
 import { rootDepthCm } from '../roots/root-depth.js';
-import { text, SANS, roundRect } from '../render/text.js';
+import { text, measure, SANS, roundRect } from '../render/text.js';
 
 export function drawSoilProbe(ctx, plot) {
   const x = plot.x + PLOT_W / 2 - 9;
@@ -15,10 +15,12 @@ export function drawSoilProbe(ctx, plot) {
   LAYERS.forEach((layer, i) => {
     const y = (depthY(layer.from) + depthY(layer.to)) / 2;
     const pct = Math.round(moistureOf(plot.soil, i) * 100);
+    const label = i === 0 ? `${pct}% wet` : `${pct}%`; // the top reading says what the numbers are
+    const w = i === 0 ? measure(ctx, label, 10, 'bold', SANS) + 10 : 30;
     ctx.fillStyle = 'rgba(25,30,40,0.78)';
-    roundRect(ctx, x - 30, y - 8, 30, 15, 4);
+    roundRect(ctx, x - w, y - 8, w, 15, 4);
     ctx.fill();
-    text(ctx, `${pct}%`, x - 15, y + 3.5, { size: 10, weight: 'bold', align: 'center', color: pct >= 40 ? '#bfe6fa' : '#f6c08a', font: SANS });
+    text(ctx, label, x - w / 2, y + 3.5, { size: 10, weight: 'bold', align: 'center', color: pct >= 40 ? '#bfe6fa' : '#f6c08a', font: SANS });
   });
   if (plot.plant && !plot.plant.dead) {
     const d = rootDepthCm(cropById(plot.plant.id), plot.plant.growth);
