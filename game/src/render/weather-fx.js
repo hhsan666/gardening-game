@@ -2,6 +2,7 @@
 // before a frost the cold arriving: a blue wash low over the beds and ice beginning on the tender crops.
 import { GROUND_Y } from '../garden/beds-layout.js';
 import { cropById } from '../data/crops-catalog.js';
+import { weatherIcon } from '../ui/icons.js';
 
 export function drawWeatherFx(ctx, weatherId, t, intensity = 1) {
   if (weatherId === 'rain' || weatherId === 'storm') {
@@ -56,4 +57,15 @@ export function drawFrostComing(ctx, plots, t, k) {
     }
   }
   ctx.stroke();
+  // a snowflake over each crop the frost will kill, so the evening's choice points at the beds
+  for (const p of plots) {
+    if (!p.plant || p.plant.dead || !cropById(p.plant.id).tender) continue;
+    const bx = p.x + 6;
+    const by = GROUND_Y - 47 - Math.sin(t * 2 + p.index) * 1.2;
+    ctx.fillStyle = `rgba(240,248,255,${0.92 * k})`;
+    ctx.strokeStyle = `rgba(90,160,216,${k})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    weatherIcon(ctx, 'frost', bx, by, 0.72);
+  }
 }
