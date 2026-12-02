@@ -37,8 +37,8 @@ export function createAlmanacScreen(app) {
         ctx.beginPath(); ctx.arc(x + 10, y + 14, 4, 0, Math.PI * 2); ctx.fill();
         text(ctx, crop.name, x + 18, y + 17, { size: 12.5, weight: 'bold', font: SANS, maxWidth: 104 });
         const seasons = crop.seasons.map((s) => SEASONS[s].short).join('/');
-        text(ctx, `${crop.days} d${crop.regrow ? ` +${crop.regrow}` : ''} · ${seasons}`, x + 8, y + 31, { size: 9.5, color: PAL.inkSoft, font: SANS });
-        text(ctx, `roots ${crop.root} cm · wet ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%`, x + 8, y + 44, { size: 9.5, color: PAL.inkSoft, font: SANS });
+        text(ctx, `${crop.days} d${crop.regrow ? ` +${crop.regrow}` : ''} · ${seasons}`, x + 8, y + 31, { size: 9.5, color: PAL.inkSoft, font: SANS, maxWidth: 112 });
+        text(ctx, `roots ${crop.root} cm · wet ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%`, x + 8, y + 44, { size: 9.5, color: PAL.inkSoft, font: SANS, maxWidth: 112 });
         const scale = Math.min(0.62, 40 / (NATURAL[crop.kind] ?? 80));
         STAGE_G.forEach((g, k) => {
           const cx = x + 142 + k * 40;

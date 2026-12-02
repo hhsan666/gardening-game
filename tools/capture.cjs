@@ -68,7 +68,12 @@ async function main() {
   const sellAll = async (keep = {}) => {
     await key('m', 150);
     const s = await st();
-    for (const [id, n] of Object.entries(s.basket)) if (n > (keep[id] ?? 0)) await clickButton(`sellall:${id}`);
+    // sell the surplus only: what an open order still needs stays in the basket
+    for (const [id, n] of Object.entries(s.basket)) {
+      const k = keep[id] ?? 0;
+      if (k === 0) { if (n > 0) await clickButton(`sellall:${id}`); continue; }
+      for (let j = 0; j < n - k; j += 1) await clickButton(`sell1:${id}`);
+    }
     await key('m', 150);
   };
   /** Pick what is ripe (but leave `keep` crops standing), clear what died, brush pests, then water
@@ -166,7 +171,7 @@ async function main() {
   await endDay();
   for (let d = 2; d <= 12; d += 1) {
     const s = await st();
-    const neglect = d >= 9 ? [1] : [];
+    const neglect = d >= 9 && d <= 10 ? [1] : []; // a ripe cucumber left standing for the storm shot, picked after
     await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin', ...(d >= 6 && d <= 8 ? ['tomato', 'beans'] : [])] : []);
     if (d <= 5) await replant([['courgette', 0], ['cucumber', 1], ['aubergine', 2]]);
     if (d === 6) { await sow(3, 'radish'); await water(3); }

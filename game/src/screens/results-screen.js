@@ -90,11 +90,11 @@ export function createResultsScreen(app) {
         ctx.beginPath(); ctx.rect(x + 24, yy, 28, 28); ctx.clip();
         cropPortrait(ctx, c.crop.id, x + 38, yy + 27, 26, t);
         ctx.restore();
-        text(ctx, c.crop.name, x + 58, yy + 18, { size: 12, weight: 'bold' });
+        text(ctx, c.crop.name, x + 58, yy + 18, { size: 12, weight: 'bold', maxWidth: 100 });
         ctx.fillStyle = c.crop.colors[0];
-        roundRect(ctx, x + 150, yy + 7, 210 * (c.kg / maxKg) + 4, 14, 3);
+        roundRect(ctx, x + 164, yy + 7, 196 * (c.kg / maxKg) + 4, 14, 3);
         ctx.fill();
-        text(ctx, `${c.units} · ${c.kg.toFixed(1)} kg`, x + 160 + 210 * (c.kg / maxKg), yy + 18, { size: 11, color: PAL.inkSoft });
+        text(ctx, `${c.units} · ${c.kg.toFixed(1)} kg`, x + 174 + 196 * (c.kg / maxKg), yy + 18, { size: 11, color: PAL.inkSoft });
       });
       if (sum.perCrop.length === 0) text(ctx, 'Nothing picked this season.', x + 26, y + 128, { size: 12, color: PAL.inkSoft });
 
