@@ -4,6 +4,7 @@
 import { CROPS } from '../data/crops-catalog.js';
 import { ORDERS } from '../data/orders-catalog.js';
 import { adviceFromLosses } from './failure-advice.js';
+import { seasonMedals, previousSeasonKg } from './medals.js';
 
 export function seasonSummary(state) {
   const s = state.stats;
@@ -25,5 +26,7 @@ export function seasonSummary(state) {
     advice: adviceFromLosses(s.losses, s.troubles ?? []).slice(0, 3),
     orders: { filled, total: ordersHere.length },
     poured: s.waterPoured,
+    medals: seasonMedals(s, kg),
+    lastKg: previousSeasonKg(state),
   };
 }

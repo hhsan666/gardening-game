@@ -46,10 +46,25 @@ export function createResultsScreen(app) {
       drawStars(ctx, x + 24 + measure(ctx, head, 32, 'bold', SERIF) + 30, y + 32, sum.stars);
       text(ctx, `target ${sum.target.toFixed(1)} kg · ${sum.coins} coins earned · orders ${sum.orders.filled}/${sum.orders.total} · ${sum.poured} L poured`, x + 26, y + 68, { size: 13, weight: 'bold', color: PAL.inkSoft, font: SANS });
 
+      // medals and the comparison with last season
+      const vs = sum.lastKg == null ? 'first season' : `${sum.kg - sum.lastKg >= 0 ? '+' : ''}${(sum.kg - sum.lastKg).toFixed(1)} kg vs last season`;
+      text(ctx, vs, x + 926, y + 44, { size: 14, weight: 'bold', align: 'right', color: sum.lastKg == null || sum.kg >= sum.lastKg ? PAL.good : PAL.bad, font: SANS });
+      sum.medals.forEach((m, k) => {
+        const mx = x + 26 + (k % 3) * 150;
+        const my = y + 360 + Math.floor(k / 3) * 26;
+        ctx.fillStyle = m.won ? PAL.gold : '#d9cfb8';
+        ctx.beginPath(); ctx.arc(mx + 8, my - 4, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = m.won ? '#a87a1a' : '#b8ab92';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        text(ctx, m.name, mx + 22, my, { size: 11.5, weight: 'bold', color: m.won ? PAL.ink : '#a89c86', font: SANS });
+      });
+      text(ctx, `MEDALS ${sum.medals.filter((m) => m.won).length}/${sum.medals.length}`, x + 26, y + 344, { size: 11, weight: 'bold', color: PAL.inkSoft });
+
       // bars per crop
       text(ctx, 'PICKED, BY CROP', x + 26, y + 98, { size: 11, weight: 'bold', color: PAL.inkSoft });
       const maxKg = Math.max(0.1, ...sum.perCrop.map((c) => c.kg));
-      sum.perCrop.slice(0, 8).forEach((c, i) => {
+      sum.perCrop.slice(0, 7).forEach((c, i) => {
         const yy = y + 108 + i * 30;
         ctx.save();
         ctx.beginPath(); ctx.rect(x + 24, yy, 28, 28); ctx.clip();
