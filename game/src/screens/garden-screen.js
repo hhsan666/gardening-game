@@ -77,7 +77,7 @@ export function createGardenScreen(app) {
     let r;
     switch (job.action) {
       case 'sow': r = sowSeed(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 9, s.rng.next); SFX.sow(app.audio); showToast(s.toast, `Sown: ${r.crop}`, at, GROUND_Y - 70); } break;
-      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); } break;
+      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); showToast(s.toast, soakWords(r.landed), at, GROUND_Y - 192); } break;
       case 'harvest': r = pickCrop(st, job.i); if (r.ok) { emitPick(s.particles, at, GROUND_Y - 30, cropById(r.cropId).colors[0], s.rng.next); SFX.pick(app.audio); showToast(s.toast, `+${r.units} ${r.crop}${r.bees ? ' (bees +1)' : ''}${r.again ? ' · crops again' : ''}`, at, GROUND_Y - 90); } break;
       case 'clear': r = clearPlot(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 8, s.rng.next); SFX.dig(app.audio); } break;
       case 'pests': r = brushPests(st, job.i); if (r.ok) { showToast(s.toast, 'Pests brushed off', at, GROUND_Y - 80); SFX.click(app.audio); } break;
@@ -232,7 +232,7 @@ export function createGardenScreen(app) {
       drawSoilProbe(ctx, focusPlot);
       drawWeatherFx(ctx, today.id, t);
       drawHeadline(ctx, headlineNumbers(st, s.focus)); // the same plot the probe and the cards explain
-      if (!s.panel) drawGrowthTimelapse(ctx, focusPlot, t, 796, 50);
+      if (!s.panel || s.panel === 'choice') drawGrowthTimelapse(ctx, focusPlot, t, 796, 50); // the choice sits left, clear of it
       drawTopBar(ctx, st);
       s.buttons.clear();
       drawBottomBar(ctx, st, s.buttons);
@@ -293,4 +293,14 @@ function drawSinkArrow(ctx, plot) {
   ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1 - 6); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - 6, y1 - 8); ctx.lineTo(x + 6, y1 - 8); ctx.lineTo(x, y1); ctx.fill();
   text(ctx, `${(spare * 0.55).toFixed(1)} mm ↓`, x - 8, y1 - 2, { size: 9.5, weight: 'bold', align: 'right', color: '#e8f6ff', font: SANS, shadow: 'rgba(0,0,0,0.6)' });
+}
+
+/** Where one litre went, in the words of the cross-section: "+4 mm in the topsoil". */
+function soakWords(landed) {
+  const [top, sub, deep] = landed.map((mm) => Math.round(mm * 10) / 10);
+  if (top > 0 && sub > 0) return `+${top} mm topsoil, +${sub} mm subsoil`;
+  if (top > 0) return `+${top} mm in the topsoil`;
+  if (sub > 0) return `+${sub} mm straight to the subsoil`;
+  if (deep > 0) return `+${deep} mm down to the clay`;
+  return 'The soil here is full';
 }
