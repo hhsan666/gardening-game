@@ -30,22 +30,22 @@ export function createAlmanacScreen(app) {
         const col = Math.floor(i / 9);
         const row = i % 9;
         const x = 12 + col * 336;
-        const y = 62 + row * 63;
-        panel(ctx, x, y, 328, 59, { fill: row % 2 ? '#f7efdb' : '#fbf6ea', r: 5, shadow: false, border: '#cdbb94' });
+        const y = 60 + row * 58;
+        panel(ctx, x, y, 328, 55, { fill: row % 2 ? '#f7efdb' : '#fbf6ea', r: 5, shadow: false, border: '#cdbb94' });
         const v = sowingVerdict(crop, st.season, st.day).verdict;
         ctx.fillStyle = v === 'best' ? PAL.good : v === 'ok' ? PAL.warn : PAL.bad;
         ctx.beginPath(); ctx.arc(x + 10, y + 14, 4, 0, Math.PI * 2); ctx.fill();
-        text(ctx, crop.name, x + 18, y + 18, { size: 12.5, weight: 'bold', font: SANS, maxWidth: 104 });
+        text(ctx, crop.name, x + 18, y + 17, { size: 12.5, weight: 'bold', font: SANS, maxWidth: 104 });
         const seasons = crop.seasons.map((s) => SEASONS[s].short).join('/');
-        text(ctx, `${crop.days} d${crop.regrow ? ` +${crop.regrow}` : ''} · ${seasons}`, x + 8, y + 33, { size: 9.5, color: PAL.inkSoft, font: SANS });
-        text(ctx, `roots ${crop.root} cm · wet ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%`, x + 8, y + 46, { size: 9.5, color: PAL.inkSoft, font: SANS });
+        text(ctx, `${crop.days} d${crop.regrow ? ` +${crop.regrow}` : ''} · ${seasons}`, x + 8, y + 31, { size: 9.5, color: PAL.inkSoft, font: SANS });
+        text(ctx, `roots ${crop.root} cm · wet ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%`, x + 8, y + 44, { size: 9.5, color: PAL.inkSoft, font: SANS });
         const scale = Math.min(0.62, 40 / (NATURAL[crop.kind] ?? 80));
         STAGE_G.forEach((g, k) => {
           const cx = x + 142 + k * 40;
-          const base = y + 46;
+          const base = y + 43;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(cx - 19, y + 2, 38, 55);
+          ctx.rect(cx - 19, y + 2, 38, 51);
           ctx.clip();
           ctx.fillStyle = '#8a6040';
           ctx.fillRect(cx - 19, base, 38, 11);
@@ -55,7 +55,33 @@ export function createAlmanacScreen(app) {
           ctx.restore();
         });
       });
-      text(ctx, 'B / Esc / click: back to the garden', 1012, 632, { size: 10, align: 'right', color: PAL.inkSoft, font: SANS });
+      drawCompanionStrip(ctx);
+      text(ctx, 'B / Esc / click: back to the garden', 1012, 636, { size: 9.5, align: 'right', color: PAL.inkSoft, font: SANS });
     },
   };
+}
+
+/** Who helps whom: the neighbour rules (neighbours/companion-effects.js, shade-and-competition.js) as a strip. */
+const COMPANIONS = [
+  ['Peas · Beans', 'neighbours +nitrogen, +8%', '#3f8a4a'],
+  ['Marigold', 'neighbours: aphids -50%', '#3f8a4a'],
+  ['Basil', 'tomato, pepper +8%', '#3f8a4a'],
+  ['Onion · Garlic · Leek', 'peas, beans -15%', '#c2452f'],
+  ['Sweetcorn · Sunflower', 'shade -12%, topsoil +30%', '#d99a2b'],
+  ['Deep roots 45 cm+', 'share the clay: -25%', '#c2452f'],
+];
+
+function drawCompanionStrip(ctx) {
+  const y = 588;
+  ctx.fillStyle = '#e8dcbc';
+  ctx.fillRect(0, y - 4, 1024, 44);
+  text(ctx, 'NEIGHBOURS', 12, y + 10, { size: 10, weight: 'bold', color: PAL.terracotta, font: SANS });
+  text(ctx, 'who helps whom', 12, y + 23, { size: 9, color: PAL.inkSoft, font: SANS });
+  COMPANIONS.forEach(([who, what, color], k) => {
+    const x = 104 + k * 152;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x + 4, y + 7, 4, 0, Math.PI * 2); ctx.fill();
+    text(ctx, who, x + 12, y + 10, { size: 10, weight: 'bold', color: PAL.ink, font: SANS, maxWidth: 138 });
+    text(ctx, what, x + 12, y + 24, { size: 9.5, color: PAL.inkSoft, font: SANS, maxWidth: 138 });
+  });
 }
