@@ -4,7 +4,7 @@ import { CROPS } from '../data/crops-catalog.js';
 import { SEASONS } from '../data/seasons.js';
 import { sowingVerdict } from '../calendar/planting-windows.js';
 import { drawCropAt } from '../render/plants/draw-plant.js';
-import { text, panel, SANS, SERIF } from '../render/text.js';
+import { text, panel, measure, SANS, SERIF } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
 const NATURAL = { tall: 190, vine: 140, fruit: 125, bulb: 80, leafy: 80, root: 60, herb: 55, flower: 55 };
@@ -22,7 +22,8 @@ export function createAlmanacScreen(app) {
       ctx.fillStyle = '#efe4c8';
       ctx.fillRect(0, 0, 1024, 640);
       text(ctx, "OLD HESPER'S ALMANAC", 22, 36, { size: 24, weight: 'bold', font: SERIF, color: PAL.terracotta });
-      text(ctx, `${CROPS.length} crops × 5 stages · roots to scale · sow-today verdict for ${SEASONS[st.season].name} day ${st.day}`, 1012, 32, { size: 12, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });
+      text(ctx, `${CROPS.length} crops × 5 stages · roots to scale`, 1012, 24, { size: 12, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });
+      drawVerdictLegend(ctx, `Sow on ${SEASONS[st.season].name} day ${st.day}:`, 1012, 40);
       STAGE_NAMES.forEach((n, k) => {
         for (let c = 0; c < 3; c += 1) text(ctx, n, 136 + c * 336 + k * 40 + 18, 56, { size: 9, align: 'center', color: PAL.inkSoft, font: SANS });
       });
@@ -83,5 +84,20 @@ function drawCompanionStrip(ctx) {
     ctx.beginPath(); ctx.arc(x + 4, y + 7, 4, 0, Math.PI * 2); ctx.fill();
     text(ctx, who, x + 12, y + 10, { size: 10, weight: 'bold', color: PAL.ink, font: SANS, maxWidth: 138 });
     text(ctx, what, x + 12, y + 24, { size: 9.5, color: PAL.inkSoft, font: SANS, maxWidth: 138 });
+  });
+}
+
+/** "Sow on Winter day 1:  ● now  ● slow  ● not this season", right-aligned at (right, y). */
+function drawVerdictLegend(ctx, lead, right, y) {
+  const items = [['now', PAL.good], ['slow', PAL.warn], ['not this season', PAL.bad]];
+  const font = { size: 10.5, weight: 'bold', color: PAL.inkSoft, font: SANS };
+  const widths = items.map(([w]) => measure(ctx, w, 10.5, 'bold', SANS) + 22);
+  let x = right - widths.reduce((a, b) => a + b, 0);
+  text(ctx, lead, x - 6, y, { ...font, align: 'right' });
+  items.forEach(([word, colour], k) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath(); ctx.arc(x + 8, y - 4, 4, 0, Math.PI * 2); ctx.fill();
+    text(ctx, word, x + 15, y, font);
+    x += widths[k];
   });
 }
