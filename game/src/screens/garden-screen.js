@@ -244,8 +244,21 @@ export function createGardenScreen(app) {
         app.goNight(line);
       });
       if (!s.panel) text(ctx, 'H: how to play · M: stall · B: almanac · Enter: end day', 1014, BOTTOM_Y - 8, { size: 10, align: 'right', color: 'rgba(255,250,235,0.85)', font: SANS, shadow: 'rgba(0,0,0,0.5)' });
+      if (!s.panel && st.year === 1 && st.season === 0 && st.day <= 2) drawFirstDaysTip(ctx, st);
     },
   };
+}
+
+/** A gentle tip for the first two mornings, until the player has the hang of it. */
+function drawFirstDaysTip(ctx, st) {
+  const sown = st.plots.some((p) => p.plant);
+  const tip = sown
+    ? 'Tip: click a sown plot to water it (R refills the can) · the water sinks one layer tonight · Enter ends the day'
+    : 'Tip: pick a seed packet (1-8), then click an empty plot to sow it · H shows every key';
+  ctx.fillStyle = 'rgba(30,24,18,0.62)';
+  const w = 640;
+  ctx.fillRect(512 - w / 2, 300, w, 24);
+  text(ctx, tip, 512, 317, { size: 12.5, weight: 'bold', align: 'center', color: '#fff6e0', font: SANS });
 }
 
 /** The headline's second line: the soak in focus, in millimetres and centimetres. */
