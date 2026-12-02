@@ -85,7 +85,7 @@ async function main() {
       if (skip.includes(i)) continue;
       s = await st();
       const p = s.plots[i];
-      if (!p.plant || p.plant.dead) continue;
+      if (!p.plant || p.plant.dead || p.plant.g >= 1) continue; // a click on a ripe crop picks it
       if (p.water[0] / 12 < 0.5) await water(i, 2);
       else if (p.water[0] / 12 < 0.7) await water(i, 1);
     }
@@ -166,15 +166,22 @@ async function main() {
   for (let d = 2; d <= 12; d += 1) {
     const s = await st();
     const neglect = d >= 9 ? [1] : [];
-    await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin', ...(d === 8 ? ['tomato'] : [])] : []);
+    await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin', ...(d >= 6 && d <= 8 ? ['tomato', 'beans'] : [])] : []);
     if (d <= 5) await replant([['courgette', 0], ['cucumber', 1], ['aubergine', 2]]);
     if (d === 6) { await sow(3, 'radish'); await water(3); }
     if (d === 8) {
       // the cover: a sunny summer morning, the can arcing water onto the ripe tomato beside the basil
       await key('r', 100); await idle();
       await setPace(1);
+      // walk right (D) until Ottilie stands just left of the tomato, then pour with Space
+      await page.keyboard.down('d');
+      for (let k = 0; k < 400; k += 1) { const x = await page.evaluate(() => window.underloam.state.player.x); if (x >= PLOT_X(4) - 76) break; await wait(8); }
+      await page.keyboard.up('d');
       await page.mouse.move(PLOT_X(4), 330);
-      await page.mouse.click(PLOT_X(4), 330);
+      await wait(150);
+      // two pours soak the dry topsoil; the third is the one in the picture
+      for (let k = 0; k < 2; k += 1) { await key(' ', 20); await idle(); }
+      await key(' ', 20);
       for (let k = 0; k < 100; k += 1) { const pose = await page.evaluate(() => window.underloam.state.player.pose); if (pose === 'pour') break; await wait(20); }
       await wait(280);
       await shot('1-cover.jpg');
