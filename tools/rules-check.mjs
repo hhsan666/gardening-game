@@ -18,6 +18,7 @@ import { evaporateTopsoil } from '../game/src/soil/evaporation.js';
 import { harvestPlant } from '../game/src/crops/harvest.js';
 import { pollinationBonus } from '../game/src/neighbours/pollinators.js';
 import { growthBreakdown } from '../game/src/crops/growth-per-day.js';
+import { openOrders } from '../game/src/market/orders.js';
 
 let failures = 0;
 const check = (name, ok, detail = '') => {
@@ -194,6 +195,19 @@ const nights = (g, n) => { for (let k = 0; k < n; k += 1) { runNight(g); g.day =
   const afterPeas = rateAfter('peas');
   const afterTomato = rateAfter('tomato');
   check('aubergine after peas grows faster than after a tomato', afterPeas > afterTomato * 1.2, `after peas ${afterPeas.toFixed(3)}/day, after tomato ${afterTomato.toFixed(3)}/day`);
+}
+
+// 14. The village's orders come round again in the second year.
+{
+  const g = newGame(19);
+  for (let n = 0; n < 48; n += 1) {
+    runNight(g);
+    g.day += 1;
+    if (g.day > 12) beginNextSeason(g);
+    startMorning(g);
+  }
+  const open = openOrders(g);
+  check('year 2 spring has its four orders again', g.year === 2 && open.length === 4, `year ${g.year}, open ${open.length}`);
 }
 
 // 8. Every crop can be drawn at every stage without throwing (catches typos in the catalogue).

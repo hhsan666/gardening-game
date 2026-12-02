@@ -6,7 +6,7 @@ const MEDALS = [
   { id: 'variety', name: 'Six of a Kind', test: (s) => Object.keys(s.harvested).length >= 6 },
   { id: 'big-basket', name: 'Heavy Basket', test: (s, kg) => kg >= 3 },
   { id: 'trader', name: "Ferris's Favourite", test: (s) => s.coins >= 150 },
-  { id: 'pest-free', name: 'Clean Leaves', test: (s) => !(s.troubles ?? []).some((t) => t.cause === 'aphids' || t.cause === 'slugs') },
+  { id: 'pest-free', name: 'Clean Leaves', test: (s) => Object.keys(s.harvested).length > 0 && !(s.troubles ?? []).some((t) => t.cause === 'aphids' || t.cause === 'slugs') },
 ];
 
 /** Medals won this season: [{name, won}] for all of them, so the screen shows what is still to win. */

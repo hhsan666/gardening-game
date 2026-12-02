@@ -127,7 +127,10 @@ export function createResultsScreen(app) {
       text(ctx, 'WHAT WENT WRONG — AND THE FIX', gx, y + 278, { size: 11, weight: 'bold', color: PAL.inkSoft });
       drawPortrait(ctx, 'hesper', gx + gw - 16, y + 270, 15);
       text(ctx, 'Old Hesper', gx + gw - 36, y + 278, { size: 10, weight: 'bold', align: 'right', color: PAL.inkSoft });
-      if (sum.advice.length === 0) text(ctx, 'No losses this season. Old Hesper nods.', gx, y + 300, { size: 12.5, weight: 'bold', color: PAL.good });
+      if (sum.advice.length === 0 && sum.perCrop.length === 0) {
+        text(ctx, 'Nothing grew this season.', gx, y + 300, { size: 12.5, weight: 'bold', color: PAL.bad });
+        text(ctx, '→ Sow what the Almanac (B) marks green: it grows now', gx + 6, y + 315, { size: 11, color: PAL.ink, maxWidth: gw - 6 });
+      } else if (sum.advice.length === 0) text(ctx, 'No losses this season. Old Hesper nods.', gx, y + 300, { size: 12.5, weight: 'bold', color: PAL.good });
       sum.advice.forEach((a, i) => {
         const yy = y + 296 + i * 44;
         text(ctx, a.why, gx, yy, { size: 12, weight: 'bold', color: PAL.bad, maxWidth: gw });

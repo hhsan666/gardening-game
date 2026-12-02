@@ -4,6 +4,7 @@
 import { CROPS } from '../data/crops-catalog.js';
 import { ORDERS } from '../data/orders-catalog.js';
 import { adviceFromLosses } from './failure-advice.js';
+import { ordersFilledThisSeason } from '../market/orders.js';
 import { seasonMedals, previousSeasonKg } from './medals.js';
 
 export function seasonSummary(state) {
@@ -14,7 +15,7 @@ export function seasonSummary(state) {
   const target = [2.5, 4, 5, 3][state.season] * (1 + 0.3 * (state.year - 1));
   const stars = kg >= target * 2 ? 3 : kg >= target ? 2 : kg > 0 ? 1 : 0;
   const ordersHere = ORDERS.filter((o) => o.season === state.season);
-  const filled = state.orders.filled.filter((k) => k.startsWith(`${state.season}:`)).length;
+  const filled = ordersFilledThisSeason(state);
   return {
     kg,
     target,
