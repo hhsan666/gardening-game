@@ -3,11 +3,11 @@
 import { cropById } from '../data/crops-catalog.js';
 import { moistureOf } from '../soil/soil-layers.js';
 
-const LEAFY = new Set(['lettuce', 'spinach', 'cabbage', 'kale', 'strawberry', 'basil', 'marigold']);
+const SLUG_PRONE = new Set(['lettuce', 'spinach', 'cabbage', 'kale', 'strawberry', 'basil', 'marigold']);
 
 export function rollSlugs(plot, rng, { season, guard = 1 }) {
   const plant = plot.plant;
-  if (!plant || plant.dead || plant.slug || !LEAFY.has(plant.id)) return null;
+  if (!plant || plant.dead || plant.slug || !SLUG_PRONE.has(plant.id)) return null;
   const top = moistureOf(plot.soil, 0);
   if (top < 0.7) return null;
   const mild = season === 0 || season === 2 ? 1.3 : season === 3 ? 0.3 : 0.8;

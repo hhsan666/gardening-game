@@ -18,7 +18,7 @@ import { drawBasil, drawMarigold } from './herbs-flowers.js';
 /** Plants in the beds are drawn a third larger than the almanac's, so the beds read as lush. */
 export const PLANT_SCALE = 1.32;
 
-const DRAW = {
+const DRAW_BY_CROP = {
   lettuce: drawLettuce, spinach: drawSpinach, kale: drawKale, cabbage: drawCabbage,
   radish: drawRadish, carrot: drawCarrot, parsnip: drawParsnip, beetroot: drawBeetroot, turnip: drawTurnip, potato: drawPotato, loamberry: drawLoamberry,
   onion: drawOnion, garlic: drawGarlic, leek: drawLeek,
@@ -50,7 +50,7 @@ export function drawCropAt(ctx, cropId, g, x, y, t, look = { stress: 0, droop: 0
     leaf(ctx, x, y - h, Math.PI + 0.35 + sway(t, x, 0.06) - look.droop, 9 + g * 10, 4.5, green, 'rgba(255,255,255,0.3)');
     return;
   }
-  DRAW[cropId](ctx, crop, g, x, y, t, look);
+  DRAW_BY_CROP[cropId](ctx, crop, g, x, y, t, look);
 }
 
 /** Draw the plant on a plot, roots first. */

@@ -1,11 +1,11 @@
 // Fertility (0-100) is what a plot can feed. Hungry crops draw it down every night; peas and beans
 // put nitrogen back, for themselves and the plots beside them; compost adds a barrowful at once.
-const DRAW = { heavy: 3, medium: 2, light: 1, fixer: -2 };
+const FEED_DRAW_PER_NIGHT = { heavy: 3, medium: 2, light: 1, fixer: -2 };
 
 /** One night of feeding; `legumesBeside` counts legume neighbours. Returns the change. */
 export function feedOvernight(soil, crop, legumesBeside = 0) {
   const before = soil.fert;
-  const draw = crop ? DRAW[crop.feed] ?? 1 : -0.5;
+  const draw = crop ? FEED_DRAW_PER_NIGHT[crop.feed] ?? 1 : -0.5;
   soil.fert = clampFert(soil.fert - draw + legumesBeside * 1 + soil.worms * 0.3);
   return soil.fert - before;
 }
