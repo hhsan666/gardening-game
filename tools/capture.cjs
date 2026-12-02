@@ -218,12 +218,16 @@ async function main() {
   log('autumn');
   for (let d = 1; d <= 12; d += 1) {
     await tend();
+    // chafer grubs found in the subsoil are dug out (a click on the grub)
+    for (let i = 0; i < 12; i += 1) {
+      if ((await st()).plots[i].grubs > 0) { await page.mouse.click(PLOT_X(i), 430); await wait(60); await idle(); }
+    }
     if (d === 1) {
       // the summer aubergine and basil make way: kale and beetroot for the village, garlic for winter
-      for (const [id, n] of [['kale', 2], ['beetroot', 1], ['garlic', 1], ['spinach', 1]]) await buy(id, n);
-      await sow(8, 'kale'); await sow(1, 'kale'); await sow(2, 'beetroot'); await sow(5, 'garlic');
+      for (const [id, n] of [['kale', 2], ['beetroot', 2], ['garlic', 1], ['spinach', 1]]) await buy(id, n);
+      await sow(8, 'kale'); await sow(1, 'kale'); await sow(0, 'beetroot'); await sow(2, 'beetroot'); await sow(5, 'garlic');
       for (const i of [8, 1]) { await page.mouse.move(PLOT_X(i), 330); await key('c', 60); await idle(); } // compost for the hungry kale
-      for (const i of [8, 1, 2, 5]) await water(i);
+      for (const i of [8, 1, 0, 2, 5]) await water(i);
     }
     const s = await st();
     if (d >= 3 && !s.plots[11].plant) { await sow(11, 'spinach'); await water(11); }
