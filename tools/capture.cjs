@@ -129,19 +129,20 @@ async function main() {
 
   // ---- SPRING ---- quick crops for the orders, then the summer crops go in early (day 6)
   log('spring');
-  await buy('radish', 4);
+  await buy('radish', 4); await buy('loamberry', 1);
   await sow(0, 'lettuce'); await sow(1, 'spinach'); await sow(2, 'peas'); await sow(3, 'peas');
-  for (const i of [4, 5, 6, 7, 8, 9, 10, 11]) await sow(i, 'radish');
+  for (const i of [4, 5, 6, 8, 9, 10, 11]) await sow(i, 'radish');
+  await sow(7, 'loamberry'); // Underloam's own crop: it fruits on root tips down in the deep clay
   for (let i = 0; i < 12; i += 1) await water(i);
   await endDay();
   for (let d = 2; d <= 12; d += 1) {
     await tend();
     const s = await st();
-    if (d >= 7 && d <= 9) await replant([['tomato', 4], ['basil', 5], ['marigold', 6], ['pepper', 7], ['sunflower', 8], ['beans', 9], ['corn', 10], ['pumpkin', 11]]);
+    if (d >= 7 && d <= 9) await replant([['tomato', 4], ['basil', 5], ['marigold', 6], ['loamberry', 7], ['sunflower', 8], ['beans', 9], ['corn', 10], ['pumpkin', 11]]);
     if (d === 6) {
       await sellAll({ lettuce: 3, spinach: 4, peas: 8, radish: 6 });
-      for (const [id, n] of [['tomato', 1], ['basil', 1], ['pepper', 1], ['sunflower', 1], ['beans', 1], ['corn', 1], ['pumpkin', 1]]) await buy(id, n);
-      const early = [['tomato', 4], ['basil', 5], ['marigold', 6], ['pepper', 7], ['sunflower', 8], ['beans', 9], ['corn', 10], ['pumpkin', 11]];
+      for (const [id, n] of [['tomato', 1], ['basil', 1], ['sunflower', 1], ['beans', 1], ['corn', 1], ['pumpkin', 1]]) await buy(id, n);
+      const early = [['tomato', 4], ['basil', 5], ['marigold', 6], ['sunflower', 8], ['beans', 9], ['corn', 10], ['pumpkin', 11]];
       for (const [id, i] of early) await sow(i, id);
       for (const [, i] of early) await water(i);
     }

@@ -135,18 +135,20 @@ export function drawLoamberry(ctx, crop, g, x, y, t, look) {
     const a = -Math.PI / 2 + (i - 1.5) * 0.6 + sway(t, x + i * 5, 0.05) + look.droop * 0.5;
     ruffledLeaf(ctx, x, y - 2, a, 20 * k, 6 * k, stressed(i % 2 ? crop.colors[1] : '#4f5f8f', look.stress));
   }
-  // its fruit hangs from root tips deep in the clay (30-58 cm), glowing violet when ripe
-  if (g >= 0.7) {
-    const deepY = y + 44 * PX_PER_CM;
+  // its fruit hangs from root tips deep in the clay (30-58 cm): pale beads from the leaf stage,
+  // swelling and turning violet as it ripens, glowing when ready to dig
+  if (g >= 0.45) {
+    const deepY = y + 40 * PX_PER_CM;
+    const swell = Math.min(1, (g - 0.45) / 0.55);
+    const ripe = g >= 1;
     for (let i = 0; i < 5; i += 1) {
       const bx = x - 14 + i * 7;
       const by = deepY + ((i * 11) % 22) - 8;
       ctx.strokeStyle = 'rgba(240,227,196,0.8)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.quadraticCurveTo(bx, (y + by) / 2, bx, by); ctx.stroke();
-      const ripe = g >= 1;
-      if (ripe) { ctx.fillStyle = 'rgba(160,140,255,0.35)'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); }
-      roundFruit(ctx, bx, by, ripe ? 4.5 : 3, ripe ? crop.colors[0] : '#8f88c0');
+      if (ripe || swell > 0.5) { ctx.fillStyle = `rgba(160,140,255,${ripe ? 0.4 : 0.2})`; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); }
+      roundFruit(ctx, bx, by, 2 + 2.5 * swell, ripe ? crop.colors[0] : swell > 0.5 ? '#7d72d6' : '#b8b0dc');
     }
   }
 }
