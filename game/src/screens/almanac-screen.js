@@ -65,7 +65,7 @@ export function createAlmanacScreen(app) {
 const COMPANIONS = [
   ['Peas · Beans', 'neighbours +nitrogen, +8%', '#3f8a4a'],
   ['Marigold', 'neighbours: aphids -50%', '#3f8a4a'],
-  ['Basil', 'tomato, pepper +8%', '#3f8a4a'],
+  ['Flowers → bees', 'fruit +1 within 2 plots', '#3f8a4a'],
   ['Onion · Garlic · Leek', 'peas, beans -15%', '#c2452f'],
   ['Sweetcorn · Sunflower', 'shade -12%, topsoil +30%', '#d99a2b'],
   ['Deep roots 45 cm+', 'share the clay: -25%', '#c2452f'],

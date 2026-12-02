@@ -79,7 +79,7 @@ export function createGardenScreen(app) {
     switch (job.action) {
       case 'sow': r = sowSeed(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 9, s.rng.next); SFX.sow(app.audio); showToast(s.toast, `Sown: ${r.crop}`, at, GROUND_Y - 70); } break;
       case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); s.lastSoak = job.i; } break;
-      case 'harvest': r = pickCrop(st, job.i); if (r.ok) { emitPick(s.particles, at, GROUND_Y - 30, cropById(r.cropId).colors[0], s.rng.next); SFX.pick(app.audio); showToast(s.toast, `+${r.units} ${r.crop}${r.again ? ' (crops again)' : ''}`, at, GROUND_Y - 90); } break;
+      case 'harvest': r = pickCrop(st, job.i); if (r.ok) { emitPick(s.particles, at, GROUND_Y - 30, cropById(r.cropId).colors[0], s.rng.next); SFX.pick(app.audio); showToast(s.toast, `+${r.units} ${r.crop}${r.bees ? ' (bees +1)' : ''}${r.again ? ' · crops again' : ''}`, at, GROUND_Y - 90); } break;
       case 'clear': r = clearPlot(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 8, s.rng.next); SFX.dig(app.audio); } break;
       case 'pests': r = brushPests(st, job.i); if (r.ok) { showToast(s.toast, 'Pests brushed off', at, GROUND_Y - 80); SFX.click(app.audio); } break;
       case 'grubs': r = digGrubs(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 12, s.rng.next); SFX.dig(app.audio); showToast(s.toast, 'Grub dug out', at, GROUND_Y - 70); } break;

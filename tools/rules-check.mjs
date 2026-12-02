@@ -15,6 +15,8 @@ import { WEATHER } from '../game/src/data/weather-table.js';
 import { makeRng } from '../game/src/core/rng.js';
 import { beginNextSeason } from '../game/src/season/next-season.js';
 import { evaporateTopsoil } from '../game/src/soil/evaporation.js';
+import { harvestPlant } from '../game/src/crops/harvest.js';
+import { pollinationBonus } from '../game/src/neighbours/pollinators.js';
 
 let failures = 0;
 const check = (name, ok, detail = '') => {
@@ -164,6 +166,17 @@ const nights = (g, n) => { for (let k = 0; k < n; k += 1) { runNight(g); g.day =
   const summer = grow(1);
   const winter = grow(3);
   check('a tomato grows faster in summer than in winter', summer > winter * 2, `summer +${summer.toFixed(3)}, winter +${winter.toFixed(3)}`);
+}
+
+// 12. Flowers bring bees: a ripe tomato two plots from a flowering marigold sets one more fruit.
+{
+  const g = sunnyGame(13);
+  g.plots[0].plant = newPlant('marigold', 1); g.plots[0].plant.growth = 0.9;
+  g.plots[2].plant = newPlant('tomato', 1); g.plots[2].plant.growth = 1;
+  g.plots[6].plant = newPlant('tomato', 1); g.plots[6].plant.growth = 1;
+  const withBees = harvestPlant(g.plots[2], pollinationBonus(g.plots, 2)).units;
+  const without = harvestPlant(g.plots[6], pollinationBonus(g.plots, 6)).units;
+  check('bees from a flowering marigold add a fruit to a nearby tomato', withBees === without + 1, `with bees ${withBees}, without ${without}`);
 }
 
 // 8. Every crop can be drawn at every stage without throwing (catches typos in the catalogue).

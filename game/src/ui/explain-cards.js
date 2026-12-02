@@ -9,6 +9,7 @@ import { moistureWord } from '../crops/water-response.js';
 import { neighbourPlots } from '../neighbours/adjacency.js';
 import { companionEffects } from '../neighbours/companion-effects.js';
 import { shadeAndCompetition } from '../neighbours/shade-and-competition.js';
+import { beeSource } from '../neighbours/pollinators.js';
 import { weatherOn } from '../weather/forecast.js';
 import { evaporationToday } from '../soil/evaporation.js';
 import { text, panel, wrap, SANS, SERIF } from '../render/text.js';
@@ -43,7 +44,8 @@ export function drawExplainCards(ctx, state, focus) {
     const perDay = Math.round(g.rate * 100);
     card(ctx, 0, `ROOTS → GROWTH · ${crop.name.toUpperCase()}`, `${pct}% → +${perDay}%/day`,
       `Roots ${g.depth} cm drink ${reachedLayerNames(g.depth)}: ${moistureWord(crop, g.zone)} (wants ${Math.round(crop.wet[0] * 100)}–${Math.round(crop.wet[1] * 100)}%)`, g.factors.water >= 1 ? PAL.good : PAL.bad);
-    const note = [...comp.notes, ...shade.notes][0];
+    const bees = beeSource(state.plots, plot.index);
+    const note = [...comp.notes, ...(bees ? [{ text: `Bees from the ${bees.toLowerCase()}: +1 fruit a picking`, good: true }] : []), ...shade.notes][0];
     card(ctx, 2, 'NEIGHBOURS', note ? note.text.split(':')[1]?.trim() ?? note.text : 'no effect',
       note ? note.text.split(':')[0] : 'Sow marigolds or peas beside it: aphids -50%, +nitrogen', note ? (note.good ? PAL.good : PAL.bad) : PAL.inkSoft);
   } else {

@@ -10,6 +10,7 @@ import { addCompost } from '../soil/fertility.js';
 import { addTo, takeFrom } from '../player/inventory.js';
 import { neighbourPlots } from '../neighbours/adjacency.js';
 import { absoluteDay } from '../calendar/calendar.js';
+import { pollinationBonus } from '../neighbours/pollinators.js';
 
 const spend = (state, job) => {
   const speed = 1 - (state.upgrades.speed ?? 0);
@@ -45,7 +46,7 @@ export function pickCrop(state, i) {
   const plant = plot.plant;
   if (!plant || plant.dead) return { ok: false, why: 'Nothing to pick' };
   if (plant.growth < 1) return { ok: false, why: `${cropById(plant.id).name} is not ripe yet` };
-  const got = harvestPlant(plot);
+  const got = harvestPlant(plot, pollinationBonus(state.plots, i));
   addTo(state.basket, got.cropId, got.units);
   addTo(state.stats.harvested, got.cropId, got.units);
   state.stats.kgToday = (state.stats.kgToday ?? 0) + got.kg;
