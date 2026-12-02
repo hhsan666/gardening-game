@@ -3,7 +3,7 @@
 import { seedList, basketList } from '../player/inventory.js';
 import { seedPacket, cropPortrait, itemIcon } from './icons.js';
 import { sowingVerdict } from '../calendar/planting-windows.js';
-import { text, SANS, roundRect } from '../render/text.js';
+import { text, measure, SANS, roundRect } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
 export const BOTTOM_Y = 548;
@@ -61,10 +61,15 @@ export function drawBottomBar(ctx, state, buttons) {
   text(ctx, 'HARVEST', 10, BOTTOM_Y + 72, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
   text(ctx, 'BASKET', 10, BOTTOM_Y + 85, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
   const basket = basketList(state).slice(0, 8);
-  basket.forEach((b, i) => {
-    const x = 72 + i * 54;
+  // named ("Basil ×2") when the names fit before the can, otherwise picture and count only
+  const label = (b) => `${b.crop.name.split(' ')[0]} ×${b.n}`;
+  const named = basket.reduce((x, b) => x + 36 + measure(ctx, label(b), 11.5, 'bold', SANS) + 6, 72) <= 316;
+  let x = 72;
+  for (const b of basket) {
+    const words = named ? label(b) : `×${b.n}`;
+    const w = 32 + measure(ctx, words, named ? 11.5 : 12.5, 'bold', SANS) + 4;
     ctx.fillStyle = 'rgba(166,124,74,0.18)';
-    roundRect(ctx, x - 4, BOTTOM_Y + 60, 50, 29, 5);
+    roundRect(ctx, x - 4, BOTTOM_Y + 60, w, 29, 5);
     ctx.fill();
     ctx.save();
     ctx.beginPath();
@@ -72,7 +77,8 @@ export function drawBottomBar(ctx, state, buttons) {
     ctx.clip();
     cropPortrait(ctx, b.crop.id, x + 12, BOTTOM_Y + 87, 27);
     ctx.restore();
-    text(ctx, `×${b.n}`, x + 28, BOTTOM_Y + 80, { size: 12.5, weight: 'bold', font: SANS });
-  });
+    text(ctx, words, x + 28, BOTTOM_Y + 80, { size: named ? 11.5 : 12.5, weight: 'bold', font: SANS });
+    x += named ? w + 6 : 54;
+  }
   if (basket.length === 0) text(ctx, 'empty — pick ripe crops to fill it', 70, BOTTOM_Y + 82, { size: 11, color: PAL.inkSoft });
 }
