@@ -115,7 +115,7 @@ export function createResultsScreen(app) {
       daily.forEach((v, i) => { const px = gx + 10 + (i / Math.max(1, 11)) * (gw - 20); const py = gy + gh - 8 - (v / maxD) * (gh - 22); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
       ctx.stroke();
       daily.forEach((v, i) => { const px = gx + 10 + (i / 11) * (gw - 20); const py = gy + gh - 8 - (v / maxD) * (gh - 22); ctx.fillStyle = PAL.terracotta; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); });
-      for (const e of sum.events.slice(0, 14)) {
+      for (const e of sum.events.filter((ev) => ev.day >= 1 && ev.day <= 12).slice(0, 14)) {
         const px = gx + 10 + ((e.day - 1) / 11) * (gw - 20);
         if (['rain', 'storm', 'frost', 'snow'].includes(e.kind)) weatherIcon(ctx, e.kind, px, gy + 12, 0.8);
         else text(ctx, e.kind === 'slugs' ? 'S' : e.kind === 'aphids' ? 'A' : e.kind === 'grubs' ? 'G' : '•', px, gy + 28, { size: 10, weight: 'bold', align: 'center', color: PAL.bad });

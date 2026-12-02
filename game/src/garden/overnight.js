@@ -112,7 +112,7 @@ export function runNight(state) {
     state.stats.losses.push({ crop: state.plots[f.plot].plant.id, cause: 'frost', day: state.day });
     report.lines.push({ good: false, text: `Frost killed the ${f.crop} on plot ${f.plot + 1}` });
   }
-  if (tomorrow.frost) state.stats.events.push({ day: state.day + 1, kind: 'frost' });
+  if (tomorrow.frost && state.day < 12) state.stats.events.push({ day: state.day + 1, kind: 'frost' }); // next season's frost is next season's
   state.plots.forEach((p) => { p.soil.fleece = false; });
 
   // 6. Orders settle against the basket.
