@@ -31,6 +31,7 @@ import { drawExplainCards } from '../ui/explain-cards.js';
 import { drawHeadline } from '../ui/headline.js';
 import { drawSoilProbe } from '../ui/soil-probe.js';
 import { drawGrowthTimelapse } from '../ui/growth-timelapse.js';
+import { ripeningForecast } from '../calendar/ripening-forecast.js';
 import { createToast, showToast, updateToast, drawToast } from '../ui/toast.js';
 import { drawMarketPanel } from '../ui/market-panel.js';
 import { drawChoicePanel } from '../ui/choice-panel.js';
@@ -216,7 +217,8 @@ export function createGardenScreen(app) {
       drawGrubs(ctx, st.plots, t);
       for (const plot of st.plots) drawPlotPlant(ctx, plot, t);
       drawBedCovers(ctx, st.plots);
-      for (const plot of st.plots) drawStakeLabel(ctx, plot);
+      const ripenIn = new Map(ripeningForecast(st).map((f) => [f.plot, f.nights]));
+      for (const plot of st.plots) drawStakeLabel(ctx, plot, 0, ripenIn.get(plot.index));
       drawBees(ctx, st.plots, t, st.season, today.id);
       const rose = drawGardener(ctx, st.player, st.can, t);
       if (s.pourLeft > 0 && rose && s.pourTarget != null) {

@@ -7,6 +7,7 @@ import { formatClock } from '../core/day-clock.js';
 import { nextOrder } from '../market/orders.js';
 import { cropById } from '../data/crops-catalog.js';
 import { weatherIcon } from './icons.js';
+import { ripeningForecast } from '../calendar/ripening-forecast.js';
 import { text, SERIF, SANS } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
@@ -40,6 +41,22 @@ export function drawTopBar(ctx, state) {
     const w = state.weatherDays[d - 1];
     weatherIcon(ctx, known ? w : '?', x + (cw - 2) / 2, 26, 0.85);
     if (known && (w === 'frost' || w === 'snow')) { ctx.fillStyle = '#5aa0d8'; ctx.fillRect(x, 33, cw - 2, 3); }
+  }
+  // ripening forecast: a dot in the colour of each crop on the day it should be ready to pick
+  const byDay = new Map();
+  for (const f of ripeningForecast(state)) {
+    if (!Number.isFinite(f.day)) continue;
+    if (!byDay.has(f.day)) byDay.set(f.day, []);
+    byDay.get(f.day).push(f.color);
+  }
+  for (const [day, colors] of byDay) {
+    const x = x0 + (day - 1) * cw;
+    colors.slice(0, 4).forEach((c, k) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(x + 5 + k * 5.5, 37.5, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
   }
   // clock, coins and today's weather word
   const cx = x0 + DAYS_PER_SEASON * cw + 10;
