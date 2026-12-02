@@ -5,7 +5,7 @@ import { text, SANS } from '../render/text.js';
 export function drawFirstDaysTip(ctx, st) {
   const sown = st.plots.some((p) => p.plant);
   const tip = sown
-    ? 'Tip: click a sown plot to water it (R refills the can) · the water sinks one layer tonight · Enter ends the day'
+    ? 'Tip: click a sown plot to water it (R refills the can) · the water sinks one layer tonight · Enter or the moon button ends the day'
     : 'Tip: pick a seed packet (1-8), then click an empty plot to sow it · H shows every key';
   // under the headline, clear of Ottilie wherever she stands, and as wide as its words
   ctx.font = `bold 12.5px ${SANS}`;

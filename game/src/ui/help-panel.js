@@ -13,7 +13,7 @@ const LINES = [
   ['Right-click a plot', 'pull up what grows there, to sow something else'],
   ['M', "Ferris's stall: sell the basket, buy seed"],
   ['B', 'the Almanac: every crop, stage by stage'],
-  ['Enter', 'end the day — water sinks one layer overnight'],
+  ['Enter or ☾ button', 'end the day — water sinks one layer overnight'],
   ['= / -', 'fast-forward the work (x2, x4) / back to normal pace'],
 ];
 
