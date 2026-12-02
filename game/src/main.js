@@ -5,24 +5,28 @@ import { createInput } from './core/input.js';
 import { startLoop } from './core/loop.js';
 import { setupCanvas } from './render/canvas.js';
 
-const canvas = document.getElementById('garden');
-const params = new URLSearchParams(window.location.search);
-const seed = Number.parseInt(params.get('seed') ?? '226', 10) || 226;
-const surface = setupCanvas(canvas);
-const input = createInput(canvas);
-const app = createApp(seed);
-window.underloam = app;
+function bootUnderloam() {
+  const canvas = document.getElementById('garden');
+  const params = new URLSearchParams(window.location.search);
+  const seed = Number.parseInt(params.get('seed') ?? '226', 10) || 226;
+  const surface = setupCanvas(canvas);
+  const input = createInput(canvas);
+  const app = createApp(seed);
+  window.underloam = app;
 
-let clock = 0;
-startLoop(
-  (dt) => {
-    const scaled = dt * app.timeScale;
-    clock += scaled;
-    app.update(scaled, input, clock);
-    input.endFrame();
-  },
-  (t) => {
-    surface.begin();
-    app.draw(surface.ctx, t);
-  },
-);
+  let clock = 0;
+  startLoop(
+    (dt) => {
+      const scaled = dt * app.timeScale;
+      clock += scaled;
+      app.update(scaled, input, clock);
+      input.endFrame();
+    },
+    (t) => {
+      surface.begin();
+      app.draw(surface.ctx, t);
+    },
+  );
+}
+
+bootUnderloam();
