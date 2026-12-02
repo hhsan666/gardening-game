@@ -14,6 +14,7 @@ import { text, panel, roundRect, measure, SANS, SERIF } from '../render/text.js'
 import { PAL } from '../render/palette.js';
 import { cropPortrait, weatherIcon } from '../ui/icons.js';
 import { createButtons } from '../ui/buttons.js';
+import { drawPortrait } from '../render/portraits.js';
 import { SFX } from '../audio/sfx.js';
 
 export function createResultsScreen(app) {
@@ -45,6 +46,25 @@ export function createResultsScreen(app) {
       text(ctx, head, x + 24, y + 44, { size: 32, weight: 'bold', font: SERIF, color: PAL.ink });
       drawStars(ctx, x + 24 + measure(ctx, head, 32, 'bold', SERIF) + 30, y + 32, sum.stars);
       text(ctx, `target ${sum.target.toFixed(1)} kg · ${sum.coins} coins earned · orders ${sum.orders.filled}/${sum.orders.total} · ${sum.poured} L poured`, x + 26, y + 68, { size: 13, weight: 'bold', color: PAL.inkSoft, font: SANS });
+
+      // the year so far: four seasons, the kilos each gave, and where we stand
+      const names = ['Spring', 'Summer', 'Autumn', 'Winter'];
+      const log = st.yearLog.filter((e) => e.year === st.year);
+      names.forEach((n, k) => {
+        const cx = x + 500 + k * 108;
+        const cy = y + 68;
+        const done = log.find((e) => e.season === k);
+        const now = k === st.season;
+        ctx.fillStyle = now ? '#fff3d6' : done ? '#e9efd9' : '#efe8d8';
+        roundRect(ctx, cx, cy - 13, 98, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = now ? PAL.terracotta : '#b8ab92';
+        ctx.lineWidth = now ? 2 : 1;
+        ctx.stroke();
+        const label = now ? `${n} ${sum.kg.toFixed(1)} kg` : done ? `${n} ${(done.kgTotal ?? 0).toFixed(1)} kg` : `${n} —`;
+        text(ctx, label, cx + 49, cy, { size: 10, weight: 'bold', align: 'center', color: now ? PAL.terracotta : PAL.inkSoft, font: SANS });
+        if (k < 3) text(ctx, '›', cx + 103, cy, { size: 12, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      });
 
       // medals and the comparison with last season
       const vs = sum.lastKg == null ? 'first season' : `${sum.kg - sum.lastKg >= 0 ? '+' : ''}${(sum.kg - sum.lastKg).toFixed(1)} kg vs last season`;
@@ -105,6 +125,8 @@ export function createResultsScreen(app) {
 
       // what went wrong, and the fix
       text(ctx, 'WHAT WENT WRONG — AND THE FIX', gx, y + 278, { size: 11, weight: 'bold', color: PAL.inkSoft });
+      drawPortrait(ctx, 'hesper', gx + gw - 16, y + 270, 15);
+      text(ctx, 'Old Hesper', gx + gw - 36, y + 278, { size: 10, weight: 'bold', align: 'right', color: PAL.inkSoft });
       if (sum.advice.length === 0) text(ctx, 'No losses this season. Old Hesper nods.', gx, y + 300, { size: 12.5, weight: 'bold', color: PAL.good });
       sum.advice.forEach((a, i) => {
         const yy = y + 296 + i * 44;

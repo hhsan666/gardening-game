@@ -8,6 +8,7 @@ import { nextOrder } from '../market/orders.js';
 import { cropById } from '../data/crops-catalog.js';
 import { weatherIcon } from './icons.js';
 import { ripeningForecast } from '../calendar/ripening-forecast.js';
+import { drawPortrait } from '../render/portraits.js';
 import { text, SERIF, SANS } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
@@ -66,7 +67,8 @@ export function drawTopBar(ctx, state) {
   // the next order from the village
   const order = nextOrder(state);
   if (order) {
-    const ox = cx + 78;
+    drawPortrait(ctx, order.who, cx + 86, 20, 14);
+    const ox = cx + 104;
     text(ctx, `ORDER · day ${order.by}`, ox, 16, { size: 9, weight: 'bold', color: PAL.inkSoft, font: SANS });
     text(ctx, `${order.person.name.split(' ')[0]}: ${order.have}/${order.qty} ${cropById(order.crop).name}`, ox, 31, { size: 11.5, weight: 'bold', color: order.have >= order.qty ? PAL.good : PAL.ink, font: SANS });
   }
