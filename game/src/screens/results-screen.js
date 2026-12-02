@@ -42,6 +42,10 @@ export function createResultsScreen(app) {
       const x = 36;
       const y = 26;
       panel(ctx, x, y, 952, 588, { fill: 'rgba(251,246,234,0.97)' });
+      // the season's own colour behind the headline, so the reckoning says which season even when small
+      ctx.fillStyle = SEASON_TINT[st.season];
+      roundRect(ctx, x + 10, y + 10, 932, 76, 8);
+      ctx.fill();
       const season = SEASONS[st.season].name.toUpperCase();
       const head = `${season} HARVEST: ${sum.kg.toFixed(1)} kg`;
       text(ctx, head, x + 24, y + 44, { size: 32, weight: 'bold', font: SERIF, color: PAL.ink });
@@ -209,3 +213,5 @@ function barColour(crop) {
   const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return light > 0.85 ? mix(crop.colors[0], '#5a4a3a', 0.55) : crop.colors[0];
 }
+
+const SEASON_TINT = ['rgba(214,234,190,0.6)', 'rgba(246,224,160,0.6)', 'rgba(240,198,152,0.6)', 'rgba(208,224,240,0.7)'];
