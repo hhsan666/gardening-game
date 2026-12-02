@@ -191,7 +191,7 @@ async function main() {
     }
     if (d >= 9) await sellAll({ tomato: 6, basil: 4, courgette: 4, corn: 2 });
     const now = await st();
-    log(`  summer day ${s.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')}`);
+    log(`  summer day ${s.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')} | basket ${JSON.stringify(now.basket)}`);
     if (d === 10) {
       await key('r', 100); await idle();
       // carry the full can over to the stall under the awning before calling it a day
