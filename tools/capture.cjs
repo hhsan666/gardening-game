@@ -9,6 +9,7 @@
 // Writes 1-cover.jpg (summer day 8, watering), 2-autumn-frost.jpg (the frost choice), 3-autumn-results.jpg
 // and 4-almanac.jpg (1024x640 JPEG).
 const { chromium } = require('playwright');
+const { installTextProbe, textIssues } = require('./text-overlap.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -24,6 +25,7 @@ async function main() {
   const context = await browser.newContext({ viewport: { width: 1024, height: 640 }, deviceScaleFactor: 1 });
   // no network beyond the local static server
   await context.route('**/*', (route) => (route.request().url().startsWith(ORIGIN) ? route.continue() : route.abort()));
+  await installTextProbe(context); // every screenshot is checked for overlapping text first
   const page = await context.newPage();
   const problems = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
@@ -118,6 +120,11 @@ async function main() {
     await key('Enter', 400);
   };
   const shot = async (name) => {
+    const t = await textIssues(page);
+    log(`  text in ${name}: ${t.texts} visible, ${t.overlaps.length} overlapping, ${t.offCanvas.length} off screen, ${t.covered.length} under graphics`);
+    for (const o of t.overlaps) problems.push(`text overlap in ${name}: "${o.a}" / "${o.b}" at ${o.at} (${o.size})`);
+    for (const o of t.offCanvas) problems.push(`text off screen in ${name}: "${o.s}" ${o.box}`);
+    for (const o of t.covered) log(`    under graphics: "${o.s}" at ${o.at}`);
     let q = 90;
     const file = path.join(OUT, name);
     for (;;) {

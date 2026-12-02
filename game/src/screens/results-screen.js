@@ -128,10 +128,15 @@ export function createResultsScreen(app) {
       daily.forEach((v, i) => { const px = gx + 10 + (i / Math.max(1, 11)) * (gw - 20); const py = gy + gh - 8 - (v / maxD) * (gh - 22); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
       ctx.stroke();
       daily.forEach((v, i) => { const px = gx + 10 + (i / 11) * (gw - 20); const py = gy + gh - 8 - (v / maxD) * (gh - 22); ctx.fillStyle = PAL.terracotta; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); });
+      const marks = new Map(); // pests on the same day stack downwards instead of overprinting
       for (const e of sum.events.filter((ev) => ev.day >= 1 && ev.day <= 12).slice(0, 14)) {
         const px = gx + 10 + ((e.day - 1) / 11) * (gw - 20);
-        if (['rain', 'storm', 'frost', 'snow'].includes(e.kind)) weatherIcon(ctx, e.kind, px, gy + 12, 0.8);
-        else text(ctx, e.kind === 'slugs' ? 'S' : e.kind === 'aphids' ? 'A' : e.kind === 'grubs' ? 'G' : '•', px, gy + 28, { size: 10, weight: 'bold', align: 'center', color: PAL.bad });
+        if (['rain', 'storm', 'frost', 'snow'].includes(e.kind)) { weatherIcon(ctx, e.kind, px, gy + 12, 0.8); continue; }
+        const letter = e.kind === 'slugs' ? 'S' : e.kind === 'aphids' ? 'A' : e.kind === 'grubs' ? 'G' : '•';
+        const seen = marks.get(e.day) ?? [];
+        if (seen.includes(letter)) continue;
+        text(ctx, letter, px, gy + 28 + seen.length * 12, { size: 10, weight: 'bold', align: 'center', color: PAL.bad });
+        marks.set(e.day, [...seen, letter]);
       }
       for (let d = 1; d <= 12; d += 1) text(ctx, String(d), gx + 10 + ((d - 1) / 11) * (gw - 20), gy + gh + 12, { size: 9, align: 'center', color: PAL.inkSoft });
       text(ctx, 'A aphids · S slugs · G grubs · • pigeons', gx + gw, y + 98, { size: 10, align: 'right', color: PAL.bad, font: SANS });

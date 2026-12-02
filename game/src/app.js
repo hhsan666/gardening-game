@@ -46,13 +46,15 @@ export function createApp(seed) {
   };
   app.draw = (ctx, t) => {
     app.screen.draw(ctx, t);
-    if (app.timeScale > 1) {
+    // the fast-forward badge, on the garden and the night only, clear of the timelapse card
+    if (app.timeScale > 1 && (app.screenName === 'garden' || app.screenName === 'night')) {
       ctx.fillStyle = 'rgba(30,20,10,0.6)';
-      ctx.fillRect(964, 46, 52, 20);
+      ctx.fillRect(964, 150, 52, 20);
       ctx.fillStyle = '#fff6e0';
       ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`▶▶ x${app.timeScale}`, 990, 60);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(`▶▶ x${app.timeScale}`, 990, 164);
     }
   };
   app.isBusy = () => app.screenName === 'garden' && screens.garden.isBusy();

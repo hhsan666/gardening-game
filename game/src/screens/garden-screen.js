@@ -216,8 +216,6 @@ export function createGardenScreen(app) {
       drawGrubs(ctx, st.plots, t);
       for (const plot of st.plots) drawPlotPlant(ctx, plot, t);
       drawBedCovers(ctx, st.plots);
-      const ripenIn = new Map(ripeningForecast(st).map((f) => [f.plot, f.nights]));
-      for (const plot of st.plots) drawStakeLabel(ctx, plot, 0, ripenIn.get(plot.index));
       drawBees(ctx, st.plots, t, st.season, today.id);
       const rose = drawGardener(ctx, st.player, st.can, t);
       if (s.pourLeft > 0 && rose && s.pourTarget != null) {
@@ -226,6 +224,9 @@ export function createGardenScreen(app) {
         if (s.rng.next() < 0.5) emitSplash(s.particles, st.plots[s.pourTarget].x + (s.rng.next() - 0.5) * 18, GROUND_Y - 2, 2, s.rng.next);
       }
       drawParticles(ctx, s.particles);
+      // the stakes' writing stays readable over the water stream and Ottilie walking past
+      const ripenIn = new Map(ripeningForecast(st).map((f) => [f.plot, f.nights]));
+      for (const plot of st.plots) drawStakeLabel(ctx, plot, 0, ripenIn.get(plot.index));
       const focusPlot = st.plots[s.focus];
       drawSinkArrow(ctx, focusPlot);
       drawSoilProbe(ctx, focusPlot);
