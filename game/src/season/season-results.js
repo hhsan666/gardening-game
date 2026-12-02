@@ -29,5 +29,6 @@ export function seasonSummary(state) {
     poured: s.waterPoured,
     medals: seasonMedals(s, kg),
     lastKg: previousSeasonKg(state),
+    nextOrders: ORDERS.filter((o) => o.season === (state.season + 1) % 4),
   };
 }

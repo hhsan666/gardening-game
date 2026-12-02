@@ -2,6 +2,7 @@
 // crop picked, the day-by-day harvest with the weather marked, what went wrong with the numbers and
 // how to fix it, and three upgrades to carry into the next season.
 import { SEASONS } from '../data/seasons.js';
+import { cropById } from '../data/crops-catalog.js';
 import { seasonSummary } from '../season/season-results.js';
 import { offerUpgrades, applyUpgrade } from '../season/upgrades.js';
 import { beginNextSeason } from '../season/next-season.js';
@@ -81,6 +82,18 @@ export function createResultsScreen(app) {
       });
       text(ctx, `MEDALS ${sum.medals.filter((m) => m.won).length}/${sum.medals.length}`, x + 26, y + 344, { size: 11, weight: 'bold', color: PAL.inkSoft });
 
+      // next season's orders, so the slow crops can go in now (a pumpkin takes longer than a season)
+      const nextName = SEASONS[(st.season + 1) % 4].name.toUpperCase();
+      text(ctx, `${nextName} ORDERS (by day) · red ones grow too slowly to sow then: sow them now`, x + 26, y + 412, { size: 10, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      let ox = x + 26;
+      sum.nextOrders.forEach((o, k) => {
+        const crop = cropById(o.crop);
+        const slow = crop.days >= o.by;
+        const label = `${o.qty} ${crop.name} (${o.by})${k < sum.nextOrders.length - 1 ? ' ·' : ''}`;
+        text(ctx, label, ox, y + 428, { size: 11, weight: 'bold', color: slow ? PAL.bad : PAL.ink, font: SANS });
+        ox += measure(ctx, label, 11, 'bold', SANS) + 6;
+      });
+
       // bars per crop
       text(ctx, 'PICKED, BY CROP', x + 26, y + 98, { size: 11, weight: 'bold', color: PAL.inkSoft });
       const maxKg = Math.max(0.1, ...sum.perCrop.map((c) => c.kg));
@@ -140,11 +153,11 @@ export function createResultsScreen(app) {
 
       // upgrades for next season
       const next = SEASONS[(st.season + 1) % 4].name.toUpperCase();
-      text(ctx, `CHOOSE ONE TO TAKE INTO ${next}`, x + 26, y + 448, { size: 12, weight: 'bold', color: PAL.terracotta });
+      text(ctx, `CHOOSE ONE TO TAKE INTO ${next}`, x + 26, y + 458, { size: 12, weight: 'bold', color: PAL.terracotta });
       s.buttons.clear();
       s.offer.forEach((u, i) => {
         const bx = x + 26 + i * 304;
-        const by = y + 460;
+        const by = y + 468;
         const on = s.picked === i;
         ctx.fillStyle = on ? '#fff3d6' : '#efe2c2';
         roundRect(ctx, bx, by, 290, 72, 7);

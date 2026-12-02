@@ -164,7 +164,7 @@ async function main() {
   log('summer');
   await tend();
   await sellAll({ basil: 4, tomato: 6 });
-  for (const [id, n] of [['courgette', 1], ['cucumber', 1], ['aubergine', 1], ['radish', 1]]) await buy(id, n);
+  for (const [id, n] of [['courgette', 1], ['cucumber', 1], ['aubergine', 1], ['beetroot', 1]]) await buy(id, n);
   await sow(0, 'courgette'); await sow(1, 'cucumber'); await sow(2, 'aubergine');
   await clickPlot(3, 'right');
   for (let i = 0; i < 12; i += 1) await water(i);
@@ -174,7 +174,7 @@ async function main() {
     const neglect = d >= 9 && d <= 10 ? [1] : []; // a ripe cucumber left standing for the storm shot, picked after
     await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin', ...(d >= 6 && d <= 8 ? ['tomato', 'beans'] : [])] : []);
     if (d <= 5) await replant([['courgette', 0], ['cucumber', 1], ['aubergine', 2]]);
-    if (d === 6) { await sow(3, 'radish'); await water(3); }
+    if (d === 6) { await sow(3, 'beetroot'); await water(3); } // in season in summer, unlike radish
     if (d === 8) {
       // the cover: a sunny summer morning, the can arcing water onto the ripe tomato beside the basil
       await key('r', 100); await idle();
