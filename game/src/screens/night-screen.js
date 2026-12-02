@@ -15,6 +15,7 @@ import { text, panel, SANS, SERIF } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 import { weatherIcon } from '../ui/icons.js';
 import { drawTopBar } from '../ui/top-bar.js';
+import { drawBottomBar } from '../ui/bottom-bar.js';
 import { SFX } from '../audio/sfx.js';
 
 export function createNightScreen(app) {
@@ -76,6 +77,7 @@ export function createNightScreen(app) {
         });
       }
       drawTopBar(ctx, st);
+      drawBottomBar(ctx, st, null);
       if (s.t > 2.6) drawReport(ctx, st, s.report, s.line, Math.min(1, (s.t - 2.6) * 3));
       else text(ctx, 'Night falls — the water sinks one layer…', 512, 120, { size: 22, weight: 'bold', align: 'center', font: SERIF, color: '#f3ead2', shadow: 'rgba(0,0,0,0.5)' });
     },
@@ -89,9 +91,9 @@ function drawReport(ctx, st, report, line, a) {
   panel(ctx, x, y, 500, 196, { fill: 'rgba(251,246,234,0.97)' });
   text(ctx, `NIGHT ${report.day} → DAY ${report.day + 1}`, x + 18, y + 28, { size: 18, weight: 'bold', font: SERIF, color: PAL.terracotta });
   const tw = WEATHER[report.tomorrow];
-  weatherIcon(ctx, report.tomorrow, x + 452, y + 22, 1.3);
-  text(ctx, `Tomorrow: ${tw.name}${tw.rain ? ` +${tw.rain} mm` : ''}`, x + 438, y + 26, { size: 11, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });
-  text(ctx, `per plot: ${(report.sunk / 12).toFixed(1)} mm sank a layer · ${(report.evaporated / 12).toFixed(1)} mm dried off the top · crops grew +${Math.round(report.grew * 100)}% in all`, x + 18, y + 50, { size: 11.5, weight: 'bold', font: SANS, color: '#2f5a6e' });
+  weatherIcon(ctx, report.tomorrow, x + 478, y + 22, 1.3);
+  text(ctx, `Tomorrow: ${tw.name}${tw.rain ? ` +${tw.rain} mm` : ''}`, x + 460, y + 26, { size: 11, weight: 'bold', align: 'right', color: PAL.inkSoft, font: SANS });
+  text(ctx, `Each plot: ${(report.sunk / 12).toFixed(1)} mm sank a layer · ${(report.evaporated / 12).toFixed(1)} mm dried off the top`, x + 18, y + 50, { size: 11.5, weight: 'bold', font: SANS, color: '#2f5a6e', maxWidth: 464 });
   const lines = [...(line ? [{ good: true, text: line }] : []), ...report.plots.slice(0, 3).map((p) => ({ good: true, text: `Plot ${p.i + 1} ${p.text}` })), ...report.lines].slice(0, 7);
   lines.forEach((l, k) => {
     ctx.fillStyle = l.good ? PAL.good : PAL.bad;
