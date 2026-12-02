@@ -4,19 +4,22 @@ import { leaf, stem, sizeAt, sway, stressed } from './plant-parts.js';
 
 export function drawBasil(ctx, crop, g, x, y, t, look) {
   const k = sizeAt(g);
-  const h = 40 * k;
-  for (const dx of [-5, 0, 5]) {
-    stem(ctx, x, y, x + dx * 1.6, y - h * (dx === 0 ? 1 : 0.8), 1.8, '#5f8f40');
+  const h = 42 * k;
+  // a bushy mound of bright, cupped leaves on several stems, white flower spikes on top when it flowers
+  for (const dx of [-8, -4, 0, 4, 8]) {
+    const top = h * (dx === 0 ? 1 : 0.78 + Math.abs(dx) * -0.01);
+    stem(ctx, x, y, x + dx * 1.5, y - top, 1.8, '#5f8f40');
     for (let i = 0; i < 4; i += 1) {
-      const yy = y - h * (0.25 + i * 0.2) * (dx === 0 ? 1 : 0.8);
-      const xx = x + dx * (0.6 + i * 0.25);
-      leaf(ctx, xx, yy, -0.5 + sway(t, xx, 0.05) + look.droop, 9 * k, 5 * k, stressed(i % 2 ? crop.colors[0] : crop.colors[1], look.stress), 'rgba(240,255,220,0.5)');
-      leaf(ctx, xx, yy, Math.PI + 0.5 + sway(t, xx, 0.05) - look.droop, 9 * k, 5 * k, stressed(crop.colors[0], look.stress), 'rgba(240,255,220,0.5)');
+      const yy = y - top * (0.22 + i * 0.22);
+      const xx = x + dx * (0.5 + i * 0.28);
+      const c = stressed(i % 2 ? crop.colors[0] : crop.colors[1], look.stress);
+      leaf(ctx, xx, yy, -0.55 + sway(t, xx, 0.05) + look.droop, 11 * k, 6.5 * k, c, 'rgba(240,255,220,0.5)');
+      leaf(ctx, xx, yy, Math.PI + 0.55 + sway(t, xx, 0.05) - look.droop, 11 * k, 6.5 * k, c, 'rgba(240,255,220,0.5)');
     }
   }
   if (g >= 0.7) {
     ctx.fillStyle = '#f4f2ec';
-    for (let i = 0; i < 5; i += 1) ctx.fillRect(x - 1.5, y - h - 3 - i * 3.5, 3, 2.5);
+    for (const dx of [-6, 0, 6]) for (let i = 0; i < 4; i += 1) ctx.fillRect(x + dx * 1.5 - 1.5, y - h - 2 - i * 3.5 + Math.abs(dx) * 0.8, 3, 2.5);
   }
 }
 

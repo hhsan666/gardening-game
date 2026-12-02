@@ -258,7 +258,7 @@ function headlineNumbers(st, i) {
     const crop = cropById(plot.plant.id);
     const d = rootDepthCm(crop, plot.plant.growth);
     const where = d > 30 ? 'the deep clay' : d > 12 ? 'the subsoil' : 'the topsoil';
-    return `Plot ${i + 1}: ${sinks} mm sinks to the subsoil tonight — the ${crop.name.toLowerCase()}'s ${d} cm roots drink from ${where}`;
+    return `Plot ${i + 1}: ${sinks} mm sinks to the subsoil tonight · ${crop.name.toLowerCase()} roots at ${d} cm drink ${where}`;
   }
   return `Plot ${i + 1}: ${sinks} mm sinks to the subsoil tonight, the clay the night after`;
 }
@@ -275,5 +275,5 @@ function drawSinkArrow(ctx, plot) {
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1 - 6); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - 6, y1 - 8); ctx.lineTo(x + 6, y1 - 8); ctx.lineTo(x, y1); ctx.fill();
-  text(ctx, `${(spare * 0.55).toFixed(1)} mm`, x - 3, y1 + 11, { size: 9.5, weight: 'bold', align: 'center', color: '#e8f6ff', font: SANS, shadow: 'rgba(0,0,0,0.6)' });
+  text(ctx, `${(spare * 0.55).toFixed(1)} mm ↓`, x - 8, y1 - 2, { size: 9.5, weight: 'bold', align: 'right', color: '#e8f6ff', font: SANS, shadow: 'rgba(0,0,0,0.6)' });
 }

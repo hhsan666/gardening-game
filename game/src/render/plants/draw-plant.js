@@ -107,12 +107,22 @@ function drawSlug(ctx, x, y) {
 }
 
 function drawRipeGlint(ctx, x, y, t) {
-  const a = 0.5 + 0.5 * Math.sin(t * 3 + x);
-  ctx.fillStyle = `rgba(255,248,200,${0.35 + a * 0.5})`;
-  ctx.save();
-  ctx.translate(x + 18, y - 10);
-  ctx.rotate(t);
-  ctx.fillRect(-1, -6, 2, 12);
-  ctx.fillRect(-6, -1, 12, 2);
-  ctx.restore();
+  // a soft golden twinkle beside a ripe crop: four thin rays and a glow, pulsing gently
+  const a = 0.45 + 0.35 * Math.sin(t * 3 + x);
+  const cx = x + 20;
+  const cy = y - 8;
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 9);
+  glow.addColorStop(0, `rgba(255,236,150,${a})`);
+  glow.addColorStop(1, 'rgba(255,236,150,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(cx - 9, cy - 9, 18, 18);
+  ctx.fillStyle = `rgba(255,214,90,${0.5 + a * 0.5})`;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k += 1) {
+    const r = k % 2 ? 1.6 : 6;
+    const ang = (k * Math.PI) / 4;
+    ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
 }

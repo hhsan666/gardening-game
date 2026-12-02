@@ -2,6 +2,7 @@
 // straw, compost and fleece, and the harvest basket with counts. Clicking a packet selects it.
 import { seedList, basketList } from '../player/inventory.js';
 import { seedPacket, cropPortrait, itemIcon } from './icons.js';
+import { sowingVerdict } from '../calendar/planting-windows.js';
 import { text, SANS, roundRect } from '../render/text.js';
 import { PAL } from '../render/palette.js';
 
@@ -14,19 +15,28 @@ export function drawBottomBar(ctx, state, buttons) {
   ctx.fillRect(0, BOTTOM_Y - 1.5, 1024, 1.5);
 
   // seeds
-  text(ctx, 'SEEDS', 10, BOTTOM_Y + 16, { size: 10, weight: 'bold', color: PAL.inkSoft, font: SANS });
+  text(ctx, 'SEED PACKETS', 10, BOTTOM_Y + 15, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
+  text(ctx, 'days to ripe · sow now?', 104, BOTTOM_Y + 15, { size: 9, color: PAL.inkSoft, font: SANS });
   const seeds = seedList(state).slice(0, 8);
   seeds.forEach((s, i) => {
     const x = 10 + i * 38;
     const sel = state.selectedSeed === s.crop.id;
-    const y = BOTTOM_Y + 21 - (sel ? 3 : 0);
-    seedPacket(ctx, s.crop.id, x, y, 33, 40, sel);
+    const y = BOTTOM_Y + 20 - (sel ? 3 : 0);
+    seedPacket(ctx, s.crop.id, x, y, 33, 37, sel);
     ctx.fillStyle = PAL.ink;
-    roundRect(ctx, x + 20, y + 29, 14, 12, 3);
+    roundRect(ctx, x + 20, y + 26, 14, 12, 3);
     ctx.fill();
-    text(ctx, String(s.n), x + 27, y + 38.5, { size: 9, weight: 'bold', align: 'center', color: '#fff', font: SANS });
+    text(ctx, String(s.n), x + 27, y + 35.5, { size: 9, weight: 'bold', align: 'center', color: '#fff', font: SANS });
     text(ctx, String(i + 1), x + 4, y + 17, { size: 8, weight: 'bold', color: PAL.inkSoft, font: SANS });
-    if (buttons) buttons.add(x, y, 33, 40, () => { state.selectedSeed = s.crop.id; }, null, `seed:${s.crop.id}`);
+    // when it pays off, and whether the season rewards sowing it now
+    const v = sowingVerdict(s.crop, state.season, state.day);
+    ctx.fillStyle = v.verdict === 'best' ? PAL.good : v.verdict === 'ok' ? PAL.warn : PAL.bad;
+    ctx.beginPath(); ctx.arc(x + 28, y + 13, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(251,246,234,0.92)';
+    roundRect(ctx, x + 1, y + 26, 18, 11, 2);
+    ctx.fill();
+    text(ctx, `${v.daysNeeded}d`, x + 10, y + 34.5, { size: 8.5, weight: 'bold', align: 'center', color: PAL.ink, font: SANS });
+    if (buttons) buttons.add(x, y, 33, 37, () => { state.selectedSeed = s.crop.id; }, null, `seed:${s.crop.id}`);
   });
   if (seeds.length === 0) text(ctx, 'No seed — buy at the stall (M)', 12, BOTTOM_Y + 46, { size: 11, color: PAL.inkSoft });
 
@@ -48,17 +58,21 @@ export function drawBottomBar(ctx, state, buttons) {
   });
 
   // the harvest basket
-  text(ctx, 'BASKET', 10, BOTTOM_Y + 80, { size: 10, weight: 'bold', color: PAL.inkSoft, font: SANS });
-  const basket = basketList(state).slice(0, 9);
+  text(ctx, 'HARVEST', 10, BOTTOM_Y + 72, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
+  text(ctx, 'BASKET', 10, BOTTOM_Y + 85, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
+  const basket = basketList(state).slice(0, 8);
   basket.forEach((b, i) => {
-    const x = 62 + i * 48;
+    const x = 72 + i * 54;
+    ctx.fillStyle = 'rgba(166,124,74,0.18)';
+    roundRect(ctx, x - 4, BOTTOM_Y + 60, 50, 29, 5);
+    ctx.fill();
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x - 2, BOTTOM_Y + 64, 26, 26);
+    ctx.rect(x - 3, BOTTOM_Y + 60, 30, 29);
     ctx.clip();
-    cropPortrait(ctx, b.crop.id, x + 11, BOTTOM_Y + 88, 24);
+    cropPortrait(ctx, b.crop.id, x + 12, BOTTOM_Y + 87, 27);
     ctx.restore();
-    text(ctx, `×${b.n}`, x + 26, BOTTOM_Y + 84, { size: 12, weight: 'bold', font: SANS });
+    text(ctx, `×${b.n}`, x + 28, BOTTOM_Y + 80, { size: 12.5, weight: 'bold', font: SANS });
   });
-  if (basket.length === 0) text(ctx, 'empty — pick ripe crops to fill it', 62, BOTTOM_Y + 80, { size: 11, color: PAL.inkSoft });
+  if (basket.length === 0) text(ctx, 'empty — pick ripe crops to fill it', 70, BOTTOM_Y + 82, { size: 11, color: PAL.inkSoft });
 }

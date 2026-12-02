@@ -21,7 +21,7 @@ export function drawMarketPanel(ctx, state, buttons, onDone) {
   const y = 58;
   panel(ctx, x, y, 944, 476, { fill: PAL.paper });
   text(ctx, "FERRIS'S STALL", x + 18, y + 30, { size: 20, weight: 'bold', font: SERIF, color: PAL.terracotta });
-  text(ctx, `${state.coins} coins · prices drop 6% for every unit sold today and recover overnight`, x + 200, y + 28, { size: 11.5, color: PAL.inkSoft });
+  text(ctx, `${state.coins} coins · prices drop 6% for every unit sold today and recover overnight`, x + 926, y + 28, { size: 11.5, align: 'right', color: PAL.inkSoft });
   // selling
   text(ctx, 'SELL FROM THE BASKET', x + 18, y + 56, { size: 10, weight: 'bold', color: PAL.inkSoft });
   const basket = basketList(state).slice(0, 10);

@@ -15,14 +15,14 @@ export function drawStakeLabel(ctx, plot, night = 0) {
   ctx.fillRect(x + 10, y + 8, 3, 18);
   ctx.fillStyle = mix('#e9d4a6', '#1d1c33', night * 0.5);
   ctx.beginPath();
-  ctx.moveTo(x - 2, y - 6);
-  ctx.lineTo(x + 26, y - 6);
-  ctx.lineTo(x + 26, y + 9);
-  ctx.lineTo(x - 2, y + 9);
+  ctx.moveTo(x - 6, y - 7);
+  ctx.lineTo(x + 30, y - 7);
+  ctx.lineTo(x + 30, y + 10);
+  ctx.lineTo(x - 6, y + 10);
   ctx.closePath();
   ctx.fill();
   const crop = cropById(plant.id);
   const label = plant.dead ? 'lost' : STAGE_LABELS[stageIndex(plant.growth)];
-  text(ctx, crop.name.split(' ')[0].slice(0, 7), x + 12, y + 0.5, { size: 7.5, weight: 'bold', align: 'center', color: '#3a2a1a', font: SANS });
-  text(ctx, label, x + 12, y + 7.5, { size: 7, align: 'center', color: plant.dead ? '#a33' : '#4a3a2a', font: SANS });
+  text(ctx, crop.name.split(' ')[0].slice(0, 8), x + 12, y + 1, { size: 8.5, weight: 'bold', align: 'center', color: '#3a2a1a', font: SANS, maxWidth: 35 });
+  text(ctx, label, x + 12, y + 8.5, { size: 8, weight: 'bold', align: 'center', color: plant.dead ? '#a33' : label === 'Ripe' ? '#2f7a3a' : '#5a4a3a', font: SANS });
 }

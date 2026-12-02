@@ -20,7 +20,7 @@ export function drawTopBar(ctx, state) {
 
   const season = SEASONS[state.season];
   text(ctx, season.name.toUpperCase(), 10, 22, { size: 18, weight: 'bold', font: SERIF, color: PAL.terracotta });
-  text(ctx, `Year ${state.year} · day ${state.day}/${DAYS_PER_SEASON}`, 10, 35, { size: 9.5, weight: 'bold', color: PAL.inkSoft, font: SANS });
+  text(ctx, `CALENDAR · day ${state.day}/${DAYS_PER_SEASON}`, 10, 35, { size: 9.5, weight: 'bold', color: PAL.inkSoft, font: SANS });
 
   // the calendar strip
   const x0 = 124;
