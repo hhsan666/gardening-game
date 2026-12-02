@@ -9,6 +9,7 @@ import { createResultsScreen } from './screens/results-screen.js';
 import { createAlmanacScreen } from './screens/almanac-screen.js';
 import { createAudio } from './audio/audio-engine.js';
 import { createMusic, tickMusic } from './audio/music.js';
+import { drawPaceBadge } from './ui/pace-badge.js';
 
 export function createApp(seed) {
   const app = { seed, timeScale: 1, state: newGame(seed), audio: createAudio(), music: createMusic(), screen: null, previous: null, toastOnEnter: null };
@@ -46,16 +47,7 @@ export function createApp(seed) {
   };
   app.draw = (ctx, t) => {
     app.screen.draw(ctx, t);
-    // the fast-forward badge, on the garden and the night only, clear of the timelapse card
-    if (app.timeScale > 1 && (app.screenName === 'garden' || app.screenName === 'night')) {
-      ctx.fillStyle = 'rgba(30,20,10,0.6)';
-      ctx.fillRect(964, 150, 52, 20);
-      ctx.fillStyle = '#fff6e0';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillText(`▶▶ x${app.timeScale}`, 990, 164);
-    }
+    if (app.screenName === 'garden' || app.screenName === 'night') drawPaceBadge(ctx, app.timeScale);
   };
   app.isBusy = () => app.screenName === 'garden' && screens.garden.isBusy();
   app.panel = () => (app.screenName === 'garden' ? screens.garden.panelOpen() : null);

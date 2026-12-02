@@ -25,7 +25,7 @@ Keyboard and mouse. Click a plot to sow the selected packet, water, pick, clear 
 node serve.ts    # then open http://localhost:8080 in desktop Chrome
 ```
 
-`node tools/rules-check.mjs` checks the gardening rules the simulation must keep (dry soil grows nothing, water sinks one layer a night, shallow roots cannot reach deep water, fleece beats frost, bees add a fruit, the soil remembers its last crop, the same seed grows the same garden). `node tools/capture.cjs` plays a spring and a summer with ordinary input in headless Chromium and takes the screenshots.
+`node tools/rules-check.mjs` checks the gardening rules the simulation must keep (dry soil grows nothing, water sinks one layer a night, shallow roots cannot reach deep water, fleece beats frost, bees add a fruit, the soil remembers its last crop, the same seed grows the same garden). `node tools/capture.cjs` plays a spring, a summer and an autumn with ordinary input in headless Chromium and takes the screenshots, checking each for overlapping text first; `node tools/screens-tour.cjs` checks every screen and panel the same way, and `node tools/fuzz.cjs` hammers the game with random keys and clicks.
 
 ---
 
