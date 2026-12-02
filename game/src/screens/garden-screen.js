@@ -225,12 +225,12 @@ export function createGardenScreen(app) {
         if (s.rng.next() < 0.5) emitSplash(s.particles, st.plots[s.pourTarget].x + (s.rng.next() - 0.5) * 18, GROUND_Y - 2, 2, s.rng.next);
       }
       drawParticles(ctx, s.particles);
-      // the stakes' writing stays readable over the water stream and Ottilie walking past
-      const ripenIn = new Map(ripeningForecast(st).map((f) => [f.plot, f.nights]));
-      for (const plot of st.plots) drawStakeLabel(ctx, plot, 0, ripenIn.get(plot.index));
       const focusPlot = st.plots[s.focus];
       drawSinkArrow(ctx, focusPlot);
       drawSoilProbe(ctx, focusPlot);
+      // the stakes' writing stays readable over the water stream, the probe and Ottilie walking past
+      const ripenIn = new Map(ripeningForecast(st).map((f) => [f.plot, f.nights]));
+      for (const plot of st.plots) drawStakeLabel(ctx, plot, 0, ripenIn.get(plot.index));
       drawWeatherFx(ctx, today.id, t);
       drawHeadline(ctx, headlineNumbers(st, s.focus)); // the same plot the probe and the cards explain
       if (!s.panel || s.panel === 'choice') drawGrowthTimelapse(ctx, focusPlot, t, 796, 50); // the choice sits left, clear of it
