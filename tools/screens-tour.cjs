@@ -49,7 +49,12 @@ async function main() {
   for (let i = 0; i < 8; i += 1) { await page.mouse.click(PLOT_X(i), 330); await wait(700); }
   await page.mouse.move(PLOT_X(2), 330); await wait(300);
   await check('garden after watering');
-  await key('Enter', 500); await check('night falls');
+  // the first night is ended with the on-screen button, the rest with Enter
+  const endBtn = await page.evaluate(() => window.underloam.findButton('endday'));
+  if (!endBtn) problems.push('no end-the-day button on the garden');
+  else { await page.mouse.click(endBtn.x + endBtn.w / 2, endBtn.y + endBtn.h / 2); await wait(500); }
+  if ((await st()).screen !== 'night') problems.push('the end-the-day button did not bring the night');
+  await check('night falls');
   for (let k = 0; k < 30 && (await st()).screen === 'night'; k += 1) { await wait(300); if (k === 6) await check('morning report'); await key('Enter', 100); }
   // a year at fast-forward: answer each choice with its first option, take the first upgrade
   await key('='); await key('=');

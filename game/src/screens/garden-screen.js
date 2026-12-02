@@ -24,7 +24,7 @@ import { drawGardener } from '../render/gardener.js';
 import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updateParticles, drawParticles } from '../render/particles.js';
 import { drawWeatherFx, drawFrostComing } from '../render/weather-fx.js';
 import { drawPourStream } from '../render/water-arc.js';
-import { text, SANS } from '../render/text.js';
+import { text, roundRect, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
 import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
 import { drawExplainCards } from '../ui/explain-cards.js';
@@ -237,6 +237,7 @@ export function createGardenScreen(app) {
       drawTopBar(ctx, st);
       s.buttons.clear();
       drawBottomBar(ctx, st, s.buttons);
+      if (!s.panel) drawEndDayButton(ctx, s.buttons, endDay);
       drawExplainCards(ctx, st, s.focus);
       drawToast(ctx, s.toast);
       if (s.panel === 'market') drawMarketPanel(ctx, st, s.buttons, () => { s.panel = null; });
@@ -304,4 +305,21 @@ function soakWords(landed) {
   if (sub > 0) return `+${sub} mm straight to the subsoil`;
   if (deep > 0) return `+${deep} mm down to the clay`;
   return 'The soil here is full';
+}
+
+/** "End the day": the night's sinking and growing, one click (or Enter) away, under the timelapse. */
+function drawEndDayButton(ctx, buttons, onEnd) {
+  const w = 124;
+  const h = 24;
+  const x = 1012 - w;
+  const y = 148;
+  ctx.fillStyle = '#2c2742';
+  roundRect(ctx, x, y, w, h, 12);
+  ctx.fill();
+  ctx.fillStyle = '#f3e7b0'; // a crescent moon
+  ctx.beginPath(); ctx.arc(x + 15, y + 12, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2c2742';
+  ctx.beginPath(); ctx.arc(x + 18.5, y + 9.5, 6, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'End the day ⏎', x + 28, y + 16.5, { size: 11.5, weight: 'bold', color: '#fff6e0', font: SANS });
+  buttons.add(x, y, w, h, onEnd, null, 'endday');
 }
