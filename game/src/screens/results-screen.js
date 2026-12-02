@@ -68,7 +68,7 @@ export function createResultsScreen(app) {
       const gy = y + 110;
       const gw = 440;
       const gh = 130;
-      text(ctx, 'HARVEST BY DAY (kg) · weather and pests marked', gx, y + 98, { size: 11, weight: 'bold', color: PAL.inkSoft });
+      text(ctx, 'HARVEST BY DAY (kg)', gx, y + 98, { size: 11, weight: 'bold', color: PAL.inkSoft });
       ctx.strokeStyle = PAL.inkSoft;
       ctx.lineWidth = 1;
       ctx.strokeRect(gx, gy, gw, gh);

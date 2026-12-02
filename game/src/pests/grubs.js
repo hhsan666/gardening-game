@@ -13,5 +13,6 @@ export function grubsChewOvernight(plot) {
   if (!plant || plant.dead || plot.soil.grubs <= 0) return 0;
   const bite = plot.soil.grubs * 8;
   plant.health -= bite;
+  plant.lastHarm = 'grubs';
   return bite;
 }

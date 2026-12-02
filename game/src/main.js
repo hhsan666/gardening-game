@@ -16,8 +16,9 @@ window.underloam = app;
 let clock = 0;
 startLoop(
   (dt) => {
-    clock += dt;
-    app.update(dt, input, clock);
+    const scaled = dt * app.timeScale;
+    clock += scaled;
+    app.update(scaled, input, clock);
     input.endFrame();
   },
   (t) => {

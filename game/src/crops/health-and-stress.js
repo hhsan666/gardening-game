@@ -11,14 +11,15 @@ export function stressOvernight(plot, crop, zone, supplyShare, day) {
   } else {
     plant.dryNights = 0;
   }
-  if (zone > hi + 0.1) {
+  if (zone > hi + 0.15) {
     plant.wetNights += 1;
-    if (plant.wetNights >= 2) plant.health -= 15;
+    if (plant.wetNights >= 3) { plant.health -= 10; plant.lastHarm = 'waterlogged'; }
   } else {
     plant.wetNights = 0;
   }
+  if (plant.dryNights > 0) plant.lastHarm = 'drought';
   if (plant.health <= 0 && !plant.dead) {
-    const cause = plant.dryNights > 0 ? 'drought' : 'waterlogged';
+    const cause = plant.lastHarm ?? 'drought';
     plant.dead = { cause, day, zone, depth: null };
     losses.push(plant.dead);
   }

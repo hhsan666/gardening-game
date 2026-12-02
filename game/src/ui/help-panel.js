@@ -14,10 +14,11 @@ const LINES = [
   ['M', "Ferris's stall: sell the basket, buy seed"],
   ['B', 'the Almanac: every crop, stage by stage'],
   ['Enter', 'end the day — water sinks one layer overnight'],
+  ['= / -', 'fast-forward the work (x2, x4) / back to normal pace'],
 ];
 
 export function drawHelpPanel(ctx) {
-  panel(ctx, 172, 120, 680, 330, { fill: PAL.paper });
+  panel(ctx, 172, 104, 680, 362, { fill: PAL.paper });
   text(ctx, 'HOW UNDERLOAM GROWS', 196, 152, { size: 20, weight: 'bold', font: SERIF, color: PAL.terracotta });
   text(ctx, 'Water lands on the topsoil. Each night it sinks one layer (top → sub → deep clay). A crop drinks only from the layers its roots reach —', 196, 174, { size: 11, color: PAL.inkSoft, maxWidth: 640 });
   text(ctx, 'seedlings sip the top, a tomato at 45 cm drinks the clay. Shallow crops want a little every day; deep ones want a soak the night before.', 196, 188, { size: 11, color: PAL.inkSoft, maxWidth: 640 });
@@ -25,5 +26,5 @@ export function drawHelpPanel(ctx) {
     text(ctx, k, 196, 216 + i * 22, { size: 12.5, weight: 'bold', font: SANS });
     text(ctx, v, 330, 216 + i * 22, { size: 12, color: PAL.ink, font: SANS });
   });
-  text(ctx, 'Press H or Esc to close', 512, 440, { size: 11, align: 'center', color: PAL.inkSoft });
+  text(ctx, 'Press H or Esc to close', 512, 458, { size: 11, align: 'center', color: PAL.inkSoft });
 }

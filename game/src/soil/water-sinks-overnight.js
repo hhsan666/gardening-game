@@ -4,7 +4,7 @@
 import { LAYERS } from './soil-layers.js';
 
 /** Share of a layer's spare water that moves down in one night, before worms. */
-const SINK_RATE = [0.55, 0.42, 0.12];
+const SINK_RATE = [0.55, 0.42, 0.2];
 
 /**
  * Move water down through one plot's layers for one night. `worms` speeds the sinking (their burrows

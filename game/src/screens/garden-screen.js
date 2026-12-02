@@ -30,6 +30,7 @@ import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
 import { drawExplainCards } from '../ui/explain-cards.js';
 import { drawHeadline } from '../ui/headline.js';
 import { drawSoilProbe } from '../ui/soil-probe.js';
+import { drawGrowthTimelapse } from '../ui/growth-timelapse.js';
 import { createToast, showToast, updateToast, drawToast } from '../ui/toast.js';
 import { drawMarketPanel } from '../ui/market-panel.js';
 import { drawChoicePanel } from '../ui/choice-panel.js';
@@ -229,6 +230,7 @@ export function createGardenScreen(app) {
       drawSoilProbe(ctx, focusPlot);
       drawWeatherFx(ctx, today.id, t);
       drawHeadline(ctx, headlineNumbers(st, s.lastSoak ?? s.focus));
+      if (!s.panel) drawGrowthTimelapse(ctx, focusPlot, t, 796, 50);
       drawTopBar(ctx, st);
       s.buttons.clear();
       drawBottomBar(ctx, st, s.buttons);

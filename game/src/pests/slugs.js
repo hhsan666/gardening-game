@@ -15,6 +15,7 @@ export function rollSlugs(plot, rng, { season, guard = 1 }) {
   if (!rng.chance(p)) return null;
   plant.slug = true;
   plant.health -= 25;
+  plant.lastHarm = 'slugs';
   plant.growth = Math.max(0, plant.growth - 0.08);
   return { pest: 'slugs', crop: cropById(plant.id).name, chance: p, top: Math.round(top * 100) };
 }

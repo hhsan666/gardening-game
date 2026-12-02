@@ -39,6 +39,8 @@ async function main() {
     };
   });
   const wait = (ms) => page.waitForTimeout(ms);
+  let pace = 1;
+  const setPace = async (x) => { await page.keyboard.press('-'); await page.waitForTimeout(80); pace = 1; while (pace < x) { await page.keyboard.press('='); await page.waitForTimeout(80); pace *= 2; } };
   const idle = async () => { for (let k = 0; k < 300; k += 1) { if (!(await page.evaluate(() => window.underloam.isBusy()))) return; await wait(40); } };
   const clickPlot = async (i, button = 'left') => { await page.mouse.click(PLOT_X(i), 330, { button }); await wait(60); await idle(); };
   const key = async (k, ms = 120) => { await page.keyboard.press(k); await wait(ms); };
@@ -106,7 +108,7 @@ async function main() {
       for (const k of ['1', '2', '3']) { if ((await st()).panel !== 'choice') break; await key(k, 200); }
     }
     for (let k = 0; k < 100 && (await st()).screen !== 'night'; k += 1) await wait(50);
-    await wait(3200);
+    await wait(Math.round(3200 / pace) + 250);
     await key('Enter', 400);
   };
   const shot = async (name) => {
@@ -123,6 +125,7 @@ async function main() {
   await page.goto(`${ORIGIN}/?seed=${SEED}`);
   await wait(600);
   await key('Enter', 500);
+  await setPace(4); // fast-forward the routine days; screenshots are taken at normal pace
 
   // ---- SPRING ---- quick crops for the orders, then the summer crops go in early (day 6)
   log('spring');
@@ -163,28 +166,33 @@ async function main() {
   for (let d = 2; d <= 12; d += 1) {
     const s = await st();
     const neglect = d >= 9 ? [1] : [];
-    await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin'] : []);
+    await tend(neglect, d <= 10 ? ['sunflower', 'corn', 'pumpkin', ...(d === 8 ? ['tomato'] : [])] : []);
     if (d <= 5) await replant([['courgette', 0], ['cucumber', 1], ['aubergine', 2]]);
     if (d === 6) { await sow(3, 'radish'); await water(3); }
     if (d === 8) {
       // the cover: a sunny summer morning, the can arcing water onto the ripe tomato beside the basil
       await key('r', 100); await idle();
+      await setPace(1);
       await page.mouse.move(PLOT_X(4), 330);
       await page.mouse.click(PLOT_X(4), 330);
       for (let k = 0; k < 100; k += 1) { const pose = await page.evaluate(() => window.underloam.state.player.pose); if (pose === 'pour') break; await wait(20); }
       await wait(280);
       await shot('1-cover.jpg');
       await idle();
+      await setPace(4);
     }
     if (d >= 9) await sellAll({ tomato: 9, basil: 6, courgette: 4, corn: 4 });
     const now = await st();
     log(`  summer day ${s.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')}`);
     if (d === 10) {
       await key('r', 100); await idle();
+      await setPace(1);
       await endDay(async () => { await page.mouse.move(PLOT_X(9), 330); await wait(700); await shot('2-storm-choice.jpg'); });
+      await setPace(4);
     } else await endDay();
   }
   for (let k = 0; k < 60 && (await st()).screen !== 'results'; k += 1) await wait(50);
+  await setPace(1);
   await wait(800);
   await shot('3-summer-results.jpg');
   await key('1', 600);

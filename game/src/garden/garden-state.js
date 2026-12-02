@@ -42,5 +42,5 @@ export function newGame(seed) {
 
 /** Per-season tallies for the results screen. */
 export function newSeasonStats() {
-  return { harvested: {}, kgByDay: [], coins: 0, losses: [], events: [], soldUnits: 0, waterPoured: 0 };
+  return { harvested: {}, kgByDay: [], coins: 0, losses: [], troubles: [], events: [], soldUnits: 0, waterPoured: 0 };
 }

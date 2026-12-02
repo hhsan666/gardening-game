@@ -60,7 +60,12 @@ export function runNight(state) {
     plant.lastZone = g.zone;
     plant.history.push(Math.round(plant.growth * 100));
     report.grew += g.rate * supplyF;
+    const dryBefore = plant.dryNights;
     const losses = stressOvernight(plot, crop, g.zone, drink.share, absoluteDay(state));
+    if (!plant.dead && plant.dryNights === 1 && dryBefore === 0) {
+      (state.stats.troubles ??= []).push({ crop: crop.id, cause: 'wilt', zone: Math.round(g.zone * 100), depth: g.depth, day: state.day, top: Math.round(moistureOf(plot.soil, 0) * 100) });
+      report.lines.push({ good: false, text: `${crop.name} on plot ${i + 1} wilted: roots at ${g.depth} cm found ${Math.round(g.zone * 100)}%` });
+    }
     for (const l of losses) {
       l.depth = g.depth;
       state.stats.losses.push({ crop: crop.id, cause: l.cause, zone: Math.round(g.zone * 100), depth: g.depth, day: state.day, top: Math.round(moistureOf(plot.soil, 0) * 100) });
@@ -89,6 +94,7 @@ export function runNight(state) {
     grubsChewOvernight(plot);
     for (const n of pestNews) {
       state.stats.events.push({ day: state.day, kind: n.pest });
+      if (n.pest !== 'birds' && plot.plant) (state.stats.troubles ??= []).push({ crop: plot.plant.id, cause: n.pest, day: state.day, top: n.top });
       const where = `plot ${i + 1}`;
       if (n.pest === 'slugs') report.lines.push({ good: false, text: `Slugs on the ${n.crop} (${where}): topsoil ${n.top}% wet` });
       if (n.pest === 'aphids') report.lines.push({ good: false, text: `Aphids on the ${n.crop} (${where})` });

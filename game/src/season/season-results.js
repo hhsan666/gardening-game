@@ -22,7 +22,7 @@ export function seasonSummary(state) {
     perCrop,
     daily: s.kgByDay.slice(),
     events: s.events.slice(),
-    advice: adviceFromLosses(s.losses).slice(0, 3),
+    advice: adviceFromLosses(s.losses, s.troubles ?? []).slice(0, 3),
     orders: { filled, total: ordersHere.length },
     poured: s.waterPoured,
   };

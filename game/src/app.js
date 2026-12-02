@@ -11,7 +11,7 @@ import { createAudio } from './audio/audio-engine.js';
 import { createMusic, tickMusic } from './audio/music.js';
 
 export function createApp(seed) {
-  const app = { seed, state: newGame(seed), audio: createAudio(), music: createMusic(), screen: null, previous: null, toastOnEnter: null };
+  const app = { seed, timeScale: 1, state: newGame(seed), audio: createAudio(), music: createMusic(), screen: null, previous: null, toastOnEnter: null };
   const screens = {
     title: createTitleScreen(app),
     garden: createGardenScreen(app),
@@ -38,10 +38,23 @@ export function createApp(seed) {
   app.update = (dt, input, t) => {
     if (input.pressed.size > 0 || input.mouse.clicked) app.audio.start();
     if (input.hit('`')) app.audio.toggleMute();
+    // fast-forward: '=' doubles the pace (up to x4), '-' returns to normal
+    if (input.hit('=', '+')) app.timeScale = Math.min(4, app.timeScale * 2);
+    if (input.hit('-')) app.timeScale = 1;
     app.screen.update(dt, input);
     tickMusic(app.music, app.audio, app.state.season, t);
   };
-  app.draw = (ctx, t) => app.screen.draw(ctx, t);
+  app.draw = (ctx, t) => {
+    app.screen.draw(ctx, t);
+    if (app.timeScale > 1) {
+      ctx.fillStyle = 'rgba(30,20,10,0.6)';
+      ctx.fillRect(964, 46, 52, 20);
+      ctx.fillStyle = '#fff6e0';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`▶▶ x${app.timeScale}`, 990, 60);
+    }
+  };
   app.isBusy = () => app.screenName === 'garden' && screens.garden.isBusy();
   app.panel = () => (app.screenName === 'garden' ? screens.garden.panelOpen() : null);
   app.findButton = (id) => (app.screen.findButton ? app.screen.findButton(id) : null);
