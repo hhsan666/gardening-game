@@ -1,6 +1,7 @@
 // The night between two days, played out so the day ends cleanly: dusk falls, the water visibly
 // sinks a layer through every plot, the crops grow by what they drank, and a card sums it up with
 // the numbers before Ottilie wakes to tomorrow's weather.
+import { announce } from '../ui/announce.js';
 import { DAYS_PER_SEASON } from '../data/seasons.js';
 import { WEATHER } from '../data/weather-table.js';
 import { runNight, startMorning } from '../garden/overnight.js';
@@ -23,6 +24,7 @@ export function createNightScreen(app) {
   const ease = (x) => x * x * (3 - 2 * x);
   return {
     enter(choiceLine) {
+      announce(choiceLine || 'Night falls: the water sinks one layer');
       const st = app.state;
       s.t = 0;
       s.line = choiceLine;

@@ -1,6 +1,7 @@
 // One short message at a time, floating up from where it happened ("+3 Radish", "Can empty").
 // A new message replaces the old one, so messages never pile up over the scene.
 import { text, SANS } from '../render/text.js';
+import { announce } from './announce.js';
 
 export function createToast() {
   return { msg: null };
@@ -8,6 +9,7 @@ export function createToast() {
 
 export function showToast(toast, str, x, y, good = true) {
   toast.msg = { str, x: Math.max(150, Math.min(874, x)), y, t: 0, good };
+  announce(str);
 }
 
 export function updateToast(toast, dt) {

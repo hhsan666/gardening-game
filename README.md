@@ -17,7 +17,7 @@ Original game: idea, art (all drawn in code on a canvas), sounds and music (synt
 
 ## Play
 
-Keyboard and mouse. Click a plot to sow the selected packet, water, pick, clear or brush off pests; right-click to pull a plant up. `A`/`D` walk, `Space` pours on the plot in front, `R` refills the can at the rain butt, `1`–`8`/`Tab` choose seed, `C` compost, `V` straw mulch, `F` fleece, `M` the stall, `B` the almanac, `Enter` ends the day, `=`/`-` fast-forward and back, `H` help.
+Keyboard and mouse. Click a plot to sow the selected packet, water, pick, clear or brush off pests; right-click to pull a plant up. `A`/`D` walk, `Space` pours on the plot in front, `R` refills the can at the rain butt, `1`–`8`/`Tab` choose seed, `C` compost, `V` straw mulch, `F` fleece, `M` the stall, `B` the almanac, `Enter` (or the End the day button) ends the day, `=`/`-` fast-forward and back, `H` help. Events are also announced to screen readers through a polite live region.
 
 ## Run it
 

@@ -46,6 +46,10 @@ async function main() {
     await page.mouse.click(PLOT_X(i), 330); await wait(700);
   }
   await check('garden after sowing (first-days tip)');
+  // what the toasts say also reaches screen readers through the page's live region
+  const spoken = await page.evaluate(() => document.getElementById('status')?.textContent ?? '');
+  if (!spoken.trim()) problems.push('the live region (#status) stayed empty after sowing');
+  else console.log(`ok    live region says: "${spoken.slice(0, 60)}"`);
   for (let i = 0; i < 8; i += 1) { await page.mouse.click(PLOT_X(i), 330); await wait(700); }
   await page.mouse.move(PLOT_X(2), 330); await wait(300);
   await check('garden after watering');
