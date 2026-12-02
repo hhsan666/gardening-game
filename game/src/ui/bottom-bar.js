@@ -57,6 +57,9 @@ export function drawBottomBar(ctx, state, buttons) {
     text(ctx, name, ix, BOTTOM_Y + 16, { size: 8.5, align: 'center', color: PAL.inkSoft, font: SANS });
   });
 
+  // the keys, in the bar rather than over the garden
+  text(ctx, 'H help · M stall · B almanac', 322, BOTTOM_Y + 84, { size: 9.5, color: PAL.inkSoft, font: SANS });
+
   // the harvest basket
   text(ctx, 'HARVEST', 10, BOTTOM_Y + 72, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });
   text(ctx, 'BASKET', 10, BOTTOM_Y + 85, { size: 11, weight: 'bold', color: PAL.ink, font: SANS });

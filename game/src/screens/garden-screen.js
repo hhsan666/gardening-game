@@ -25,7 +25,6 @@ import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updatePa
 import { drawWeatherFx, drawFrostComing } from '../render/weather-fx.js';
 import { drawPourStream } from '../render/water-arc.js';
 import { drawSceneLight } from '../render/scene-light.js';
-import { text, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
 import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
 import { drawExplainCards } from '../ui/explain-cards.js';
@@ -254,7 +253,6 @@ export function createGardenScreen(app) {
         s.panel = null;
         app.goNight(line);
       });
-      if (!s.panel) text(ctx, 'H: how to play · M: stall · B: almanac · Enter: end day', 1014, BOTTOM_Y - 8, { size: 10, align: 'right', color: 'rgba(255,250,235,0.85)', font: SANS, shadow: 'rgba(0,0,0,0.5)' });
       if (!s.panel && st.year === 1 && st.season === 0 && st.day <= 2) drawFirstDaysTip(ctx, st);
     },
   };
