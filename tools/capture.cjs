@@ -158,7 +158,7 @@ async function main() {
   // ---- SUMMER ----
   log('summer');
   await tend();
-  await sellAll({ basil: 6, tomato: 9 });
+  await sellAll({ basil: 4, tomato: 6 });
   for (const [id, n] of [['courgette', 1], ['cucumber', 1], ['aubergine', 1], ['radish', 1]]) await buy(id, n);
   await sow(0, 'courgette'); await sow(1, 'cucumber'); await sow(2, 'aubergine');
   await clickPlot(3, 'right');
@@ -189,7 +189,7 @@ async function main() {
       await idle();
       await setPace(4);
     }
-    if (d >= 9) await sellAll({ tomato: 9, basil: 6, courgette: 4, corn: 4 });
+    if (d >= 9) await sellAll({ tomato: 6, basil: 4, courgette: 4, corn: 2 });
     const now = await st();
     log(`  summer day ${s.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')}`);
     if (d === 10) {
