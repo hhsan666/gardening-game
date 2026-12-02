@@ -24,6 +24,7 @@ import { drawGardener } from '../render/gardener.js';
 import { createParticles, emitWaterArc, emitSplash, emitDust, emitPick, updateParticles, drawParticles } from '../render/particles.js';
 import { drawWeatherFx, drawFrostComing } from '../render/weather-fx.js';
 import { drawPourStream } from '../render/water-arc.js';
+import { drawSceneLight } from '../render/scene-light.js';
 import { text, roundRect, SANS } from '../render/text.js';
 import { drawTopBar } from '../ui/top-bar.js';
 import { drawBottomBar, BOTTOM_Y } from '../ui/bottom-bar.js';
@@ -227,6 +228,7 @@ export function createGardenScreen(app) {
         if (s.rng.next() < 0.5) emitSplash(s.particles, landX + (s.rng.next() - 0.5) * 14, GROUND_Y - 2, 2, s.rng.next);
       }
       drawParticles(ctx, s.particles);
+      drawSceneLight(ctx, st.minutes, today.id);
       const focusPlot = st.plots[s.focus];
       drawSinkArrow(ctx, focusPlot);
       drawSoilProbe(ctx, focusPlot);
