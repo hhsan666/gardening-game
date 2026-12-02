@@ -32,8 +32,9 @@ export function createAlmanacScreen(app) {
         const row = i % 9;
         const x = 12 + col * 336;
         const y = 60 + row * 58;
-        panel(ctx, x, y, 328, 55, { fill: row % 2 ? '#f7efdb' : '#fbf6ea', r: 5, shadow: false, border: '#cdbb94' });
+        // each row is tinted by whether it can be sown today, so the season's choices read at a glance
         const v = sowingVerdict(crop, st.season, st.day).verdict;
+        panel(ctx, x, y, 328, 55, { fill: v === 'best' ? '#e8f1d9' : v === 'ok' ? '#f7ecd0' : '#f4e2da', r: 5, shadow: false, border: '#cdbb94' });
         ctx.fillStyle = v === 'best' ? PAL.good : v === 'ok' ? PAL.warn : PAL.bad;
         ctx.beginPath(); ctx.arc(x + 10, y + 14, 4, 0, Math.PI * 2); ctx.fill();
         text(ctx, crop.name, x + 18, y + 17, { size: 12.5, weight: 'bold', font: SANS, maxWidth: 104 });
