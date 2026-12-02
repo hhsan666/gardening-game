@@ -69,6 +69,11 @@ export function drawPlotPlant(ctx, plot, t, { night = 0 } = {}) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(PLANT_SCALE, PLANT_SCALE);
+  // a soft shadow lifts the plant off the hills behind it
+  ctx.shadowColor = 'rgba(30,40,20,0.28)';
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetX = 1;
+  ctx.shadowOffsetY = 1.5;
   drawCropAt(ctx, plant.id, plant.growth, 0, 0, t + x * 0.01, { stress, droop });
   ctx.restore();
   if (plant.aphids) drawAphids(ctx, x, y, plant.growth);

@@ -26,7 +26,7 @@ export function drawHills(ctx, season, night, t) {
   for (let i = 0; i < 9; i += 1) {
     const x = 60 + i * 118 + ((i * 37) % 30);
     const y = 306 + Math.sin(x * 0.009 + 3) * 14;
-    ctx.fillStyle = mix(season === 2 ? '#a8742e' : season === 3 ? '#8e958f' : '#4f7a45', '#1e2238', night * 0.7);
+    ctx.fillStyle = mix(season === 2 ? '#b08a52' : season === 3 ? '#9aa19c' : '#7a9a7e', '#1e2238', night * 0.7);
     ctx.beginPath();
     ctx.ellipse(x, y - 14, 26, 20, 0, 0, Math.PI * 2);
     ctx.ellipse(x + 18, y - 6, 18, 14, 0, 0, Math.PI * 2);
