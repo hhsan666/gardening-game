@@ -1,12 +1,13 @@
-// The screenshot script: plays a whole spring and most of a summer of Underloam with ordinary
+// The screenshot script: plays a spring, a summer and an autumn of Underloam with ordinary
 // keyboard and mouse input in headless Chromium (no network), and takes the four screenshots at
 // moments normal play reaches. It reads the game's state only to pace itself (wait for Ottilie to
 // finish a job, find a plot that is ripe); every change to the garden is a click or a key press.
 //
 //   node serve.ts &            (serves game/ on :8080)
-//   node tools/capture.cjs [outDir] [--full]
+//   node tools/capture.cjs [outDir]
 //
-// Writes 1-cover.jpg, 2-storm-choice.jpg, 3-summer-results.jpg, 4-almanac.jpg (1024x640 JPEG).
+// Writes 1-cover.jpg (summer day 8, watering), 2-autumn-frost.jpg (the frost choice), 3-autumn-results.jpg
+// and 4-almanac.jpg (1024x640 JPEG).
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -204,14 +205,56 @@ async function main() {
       for (let k = 0; k < 600; k += 1) { const x = await page.evaluate(() => window.underloam.state.player.x); if (x >= 948) break; await wait(8); }
       await page.keyboard.up('d');
       await setPace(1);
-      await endDay(async () => { await page.mouse.move(PLOT_X(9), 330); await wait(700); await shot('2-storm-choice.jpg'); });
+      await endDay(); // the storm choice: stake and tie
+      await setPace(4);
+    } else await endDay();
+  }
+  for (let k = 0; k < 60 && (await st()).screen !== 'results'; k += 1) await wait(50);
+  await wait(600);
+  await key('1', 600);
+
+  // ---- AUTUMN ---- the spring pumpkin and the deep loamberries come in; kale and beetroot for the
+  // village, garlic for winter; the first frost arrives on the last night and asks for a choice
+  log('autumn');
+  for (let d = 1; d <= 12; d += 1) {
+    await tend();
+    if (d === 1) {
+      // the summer aubergine and basil make way: kale and beetroot for the village, garlic for winter
+      for (const [id, n] of [['kale', 2], ['beetroot', 1], ['garlic', 1], ['spinach', 1]]) await buy(id, n);
+      await sow(8, 'kale'); await sow(1, 'kale'); await sow(2, 'beetroot'); await sow(5, 'garlic');
+      for (const i of [8, 1]) { await page.mouse.move(PLOT_X(i), 330); await key('c', 60); await idle(); } // compost for the hungry kale
+      for (const i of [8, 1, 2, 5]) await water(i);
+    }
+    const s = await st();
+    if (d >= 3 && !s.plots[11].plant) { await sow(11, 'spinach'); await water(11); }
+    // a picked or lost plot goes straight back into use: quick autumn radishes and turnips
+    if (d >= 2 && d <= 10) {
+      for (let i = 0; i < 11; i += 1) {
+        if ((await st()).plots[i].plant) continue;
+        const id = d % 2 ? 'turnip' : 'radish';
+        await buy(id, 1); await sow(i, id); await water(i);
+      }
+    }
+    await sellAll({ beetroot: 6, kale: 4, loamberry: 3, pumpkin: 1, garlic: 4 });
+    const now = await st();
+    log(`  autumn day ${now.day}: coins ${now.coins} | ${now.plots.map((p, i) => `${i + 1}:${p.plant ? `${p.plant.id}${p.plant.dead ? '(dead)' : ''}@${p.plant.g.toFixed(2)}` : '-'}`).join(' ')} | basket ${JSON.stringify(now.basket)}`);
+    if (d === 11) {
+      // the frost choice before the last night, Ottilie by the stall, the probe on the loamberry
+      await key('r', 100); await idle();
+      await page.keyboard.down('d');
+      for (let k = 0; k < 600; k += 1) { const x = await page.evaluate(() => window.underloam.state.player.x); if (x >= 948) break; await wait(8); }
+      await page.keyboard.up('d');
+      await setPace(1);
+      await page.mouse.move(PLOT_X(7), 330); // the probe on the loamberry, fruiting down in the clay
+      await wait(300);
+      await endDay(async () => { await wait(700); await shot('2-autumn-frost.jpg'); });
       await setPace(4);
     } else await endDay();
   }
   for (let k = 0; k < 60 && (await st()).screen !== 'results'; k += 1) await wait(50);
   await setPace(1);
   await wait(800);
-  await shot('3-summer-results.jpg');
+  await shot('3-autumn-results.jpg');
   await key('1', 600);
   await key('b', 500);
   await shot('4-almanac.jpg');

@@ -55,7 +55,6 @@ export function createGardenScreen(app) {
     buttons: createButtons(),
     pourTarget: null,
     pourLeft: 0,
-    lastSoak: null,
     rng: makeRng(1),
   };
   const state = () => app.state;
@@ -78,7 +77,7 @@ export function createGardenScreen(app) {
     let r;
     switch (job.action) {
       case 'sow': r = sowSeed(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 9, s.rng.next); SFX.sow(app.audio); showToast(s.toast, `Sown: ${r.crop}`, at, GROUND_Y - 70); } break;
-      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); s.lastSoak = job.i; } break;
+      case 'pour': r = pourWater(st, job.i, { deep: job.deep }); if (r.ok) { s.pourTarget = job.i; s.pourLeft = 0.55; SFX.pour(app.audio); } break;
       case 'harvest': r = pickCrop(st, job.i); if (r.ok) { emitPick(s.particles, at, GROUND_Y - 30, cropById(r.cropId).colors[0], s.rng.next); SFX.pick(app.audio); showToast(s.toast, `+${r.units} ${r.crop}${r.bees ? ' (bees +1)' : ''}${r.again ? ' · crops again' : ''}`, at, GROUND_Y - 90); } break;
       case 'clear': r = clearPlot(st, job.i); if (r.ok) { emitDust(s.particles, at, GROUND_Y, 8, s.rng.next); SFX.dig(app.audio); } break;
       case 'pests': r = brushPests(st, job.i); if (r.ok) { showToast(s.toast, 'Pests brushed off', at, GROUND_Y - 80); SFX.click(app.audio); } break;
@@ -231,7 +230,7 @@ export function createGardenScreen(app) {
       drawSinkArrow(ctx, focusPlot);
       drawSoilProbe(ctx, focusPlot);
       drawWeatherFx(ctx, today.id, t);
-      drawHeadline(ctx, headlineNumbers(st, s.lastSoak ?? s.focus));
+      drawHeadline(ctx, headlineNumbers(st, s.focus)); // the same plot the probe and the cards explain
       if (!s.panel) drawGrowthTimelapse(ctx, focusPlot, t, 796, 50);
       drawTopBar(ctx, st);
       s.buttons.clear();

@@ -84,7 +84,7 @@ export function createResultsScreen(app) {
 
       // next season's orders, so the slow crops can go in now (a pumpkin takes longer than a season)
       const nextName = SEASONS[(st.season + 1) % 4].name.toUpperCase();
-      text(ctx, `${nextName} ORDERS (by day) · red ones grow too slowly to sow then: sow them now`, x + 26, y + 412, { size: 10, weight: 'bold', color: PAL.inkSoft, font: SANS });
+      text(ctx, `${nextName} ORDERS (by day) · the red ones must be sown now`, x + 26, y + 412, { size: 10, weight: 'bold', color: PAL.inkSoft, font: SANS });
       let ox = x + 26;
       sum.nextOrders.forEach((o, k) => {
         const crop = cropById(o.crop);
